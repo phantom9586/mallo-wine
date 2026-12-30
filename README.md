@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Sulkkoji/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="128" alt="술꽂이 앱 아이콘">
+  <img src="icon.png" width="128" alt="술꽂이 앱 아이콘">
 </p>
 
 <h1 align="center">술꽂이</h1>
