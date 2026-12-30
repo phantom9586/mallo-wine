@@ -4,7 +4,7 @@ import SwiftUI
 
 struct CameraView: View {
     let onPhoto: (Data) async -> Void
-    let onSkip: () -> Void
+    let onSearch: () -> Void
     let onClose: () -> Void
 
     @State private var camera = Camera()
@@ -113,7 +113,7 @@ struct CameraView: View {
             .buttonStyle(PixelButtonStyle(isPrimary: true))
             .disabled(state != .ready || isCapturing)
             .accessibilityLabel("찍기")
-            Button(action: onSkip) { SideLabel(title: "사진 없이", glyph: .edit) }
+            Button(action: onSearch) { SideLabel(title: "이름으로 찾기", glyph: .search) }
                 .buttonStyle(.plain)
         }
         .padding(.horizontal, 12)

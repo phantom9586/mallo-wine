@@ -180,12 +180,9 @@ struct RackView: View {
                 .id(selected.id)
                 .transition(.identity)
         } else {
-            Text(query.filter.emptyText)
-                .font(.headline)
+            Button(query.filter == .wish ? "마시고 싶은 술 찾기" : query.filter == .wine ? "와인 꽂기" : "위스키 꽂기", action: onAdd)
+                .buttonStyle(PixelTextButtonStyle())
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .foregroundStyle(Color.cellarDark)
-                .padding(20)
-                .paperPlate()
         }
     }
 

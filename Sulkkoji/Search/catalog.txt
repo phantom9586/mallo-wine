@@ -1,0 +1,329 @@
+# singleMalt
+글렌피딕 12년|Glenfiddich 12|스페이사이드|12
+글렌피딕 15년 솔레라|Glenfiddich 15 Solera|스페이사이드|15
+글렌피딕 18년|Glenfiddich 18|스페이사이드|18
+글렌피딕 21년 그랑 레제르바|Glenfiddich 21 Gran Reserva|스페이사이드|21
+발베니 12년 더블우드|Balvenie 12 DoubleWood|스페이사이드|12
+발베니 14년 캐리비안 캐스크|Balvenie 14 Caribbean Cask|스페이사이드|14
+발베니 16년 프렌치 오크|Balvenie 16 French Oak|스페이사이드|16
+발베니 21년 포트우드|Balvenie 21 PortWood|스페이사이드|21
+맥캘란 12년 셰리 오크|Macallan 12 Sherry Oak|스페이사이드|12|맥켈란 쉐리
+맥캘란 12년 더블 캐스크|Macallan 12 Double Cask|스페이사이드|12|맥켈란
+맥캘란 15년 더블 캐스크|Macallan 15 Double Cask|스페이사이드|15|맥켈란
+맥캘란 18년 셰리 오크|Macallan 18 Sherry Oak|스페이사이드|18|맥켈란 쉐리
+글렌리벳 파운더스 리저브|Glenlivet Founder's Reserve|스페이사이드
+글렌리벳 12년|Glenlivet 12|스페이사이드|12
+글렌리벳 15년 프렌치 오크|Glenlivet 15 French Oak|스페이사이드|15
+글렌리벳 18년|Glenlivet 18|스페이사이드|18
+아벨라워 12년|Aberlour 12|스페이사이드|12
+아벨라워 아부나흐|Aberlour A'bunadh|스페이사이드
+글렌파클라스 10년|Glenfarclas 10|스페이사이드|10
+글렌파클라스 12년|Glenfarclas 12|스페이사이드|12
+글렌파클라스 15년|Glenfarclas 15|스페이사이드|15
+글렌파클라스 21년|Glenfarclas 21|스페이사이드|21
+글렌파클라스 105|Glenfarclas 105|스페이사이드
+글렌알라키 10년 캐스크 스트렝스|GlenAllachie 10 Cask Strength|스페이사이드|10
+글렌알라키 12년|GlenAllachie 12|스페이사이드|12
+글렌알라키 15년|GlenAllachie 15|스페이사이드|15
+글렌그란트 10년|Glen Grant 10|스페이사이드|10
+글렌그란트 12년|Glen Grant 12|스페이사이드|12
+글렌그란트 15년|Glen Grant 15|스페이사이드|15
+글렌그란트 18년|Glen Grant 18|스페이사이드|18
+벤리악 더 텐|BenRiach The Original Ten|스페이사이드|10
+벤리악 더 트웰브|BenRiach The Twelve|스페이사이드|12
+벤로막 10년|Benromach 10|스페이사이드|10
+벤로막 15년|Benromach 15|스페이사이드|15
+크래건모어 12년|Cragganmore 12|스페이사이드|12
+카듀 12년|Cardhu 12|스페이사이드|12
+모트락 12년|Mortlach 12|스페이사이드|12|몰트락
+탐듀 12년|Tamdhu 12|스페이사이드|12
+스트라스아일라 12년|Strathisla 12|스페이사이드|12
+크라이겔라키 13년|Craigellachie 13|스페이사이드|13
+싱글톤 더프타운 12년|The Singleton of Dufftown 12|스페이사이드|12
+싱글톤 더프타운 15년|The Singleton of Dufftown 15|스페이사이드|15
+글렌모렌지 오리지널|Glenmorangie Original|하이랜드
+글렌모렌지 라산타|Glenmorangie Lasanta|하이랜드
+글렌모렌지 퀸타 루반|Glenmorangie Quinta Ruban|하이랜드
+글렌모렌지 시그넷|Glenmorangie Signet|하이랜드
+글렌모렌지 18년|Glenmorangie 18|하이랜드|18
+달모어 12년|Dalmore 12|하이랜드|12
+달모어 15년|Dalmore 15|하이랜드|15
+달모어 18년|Dalmore 18|하이랜드|18
+오반 14년|Oban 14|하이랜드|14
+달위니 15년|Dalwhinnie 15|하이랜드|15
+글렌드로낙 12년|GlenDronach 12|하이랜드|12
+글렌드로낙 15년|GlenDronach 15|하이랜드|15
+글렌드로낙 18년|GlenDronach 18|하이랜드|18
+글렌드로낙 21년|GlenDronach 21|하이랜드|21
+에드라두어 10년|Edradour 10|하이랜드|10
+애버펠디 12년|Aberfeldy 12|하이랜드|12
+클라이넬리시 14년|Clynelish 14|하이랜드|14
+올드 풀트니 12년|Old Pulteney 12|하이랜드|12
+벤 네비스 10년|Ben Nevis 10|하이랜드|10
+글렌고인 10년|Glengoyne 10|하이랜드|10
+글렌고인 12년|Glengoyne 12|하이랜드|12
+글렌고인 18년|Glengoyne 18|하이랜드|18
+딘스톤 12년|Deanston 12|하이랜드|12
+토마틴 12년|Tomatin 12|하이랜드|12
+로크 로몬드 12년|Loch Lomond 12|하이랜드|12
+탈리스커 10년|Talisker 10|스카이섬|10
+탈리스커 18년|Talisker 18|스카이섬|18
+탈리스커 스톰|Talisker Storm|스카이섬
+하이랜드 파크 12년|Highland Park 12|오크니|12
+하이랜드 파크 18년|Highland Park 18|오크니|18
+주라 10년|Jura 10|주라섬|10
+아란 10년|Arran 10|아란섬|10
+토버모리 12년|Tobermory 12|멀섬|12
+레드칙 10년|Ledaig 10|멀섬|10
+라가불린 8년|Lagavulin 8|아일라|8
+라가불린 16년|Lagavulin 16|아일라|16
+라프로익 10년|Laphroaig 10|아일라|10
+라프로익 쿼터 캐스크|Laphroaig Quarter Cask|아일라
+아드벡 위 비스티 5년|Ardbeg Wee Beastie 5|아일라|5
+아드벡 10년|Ardbeg 10|아일라|10
+아드벡 우거다일|Ardbeg Uigeadail|아일라||우가달
+아드벡 코리브레칸|Ardbeg Corryvreckan|아일라
+아드벡 안 오|Ardbeg An Oa|아일라
+보모어 12년|Bowmore 12|아일라|12
+보모어 15년|Bowmore 15|아일라|15
+보모어 18년|Bowmore 18|아일라|18
+부나하벤 12년|Bunnahabhain 12|아일라|12|부나하븐
+부나하벤 18년|Bunnahabhain 18|아일라|18|부나하븐
+브룩라디 더 클래식 라디|Bruichladdich The Classic Laddie|아일라
+포트 샬롯 10년|Port Charlotte 10|아일라|10
+옥토모어|Octomore|아일라
+쿨일라 12년|Caol Ila 12|아일라|12
+킬호만 마키어 베이|Kilchoman Machir Bay|아일라
+킬호만 사닉|Kilchoman Sanaig|아일라
+스프링뱅크 10년|Springbank 10|캠벨타운|10
+스프링뱅크 15년|Springbank 15|캠벨타운|15
+스프링뱅크 18년|Springbank 18|캠벨타운|18
+헤이즐번 10년|Hazelburn 10|캠벨타운|10
+롱로우|Longrow|캠벨타운
+킬커란 12년|Kilkerran 12|캠벨타운|12
+글렌 스코시아 15년|Glen Scotia 15|캠벨타운|15
+오켄토션 12년|Auchentoshan 12|로우랜드|12
+오켄토션 쓰리 우드|Auchentoshan Three Wood|로우랜드
+글렌킨치 12년|Glenkinchie 12|로우랜드|12
+부쉬밀 10년|Bushmills 10|아일랜드|10|부시밀스
+야마자키 디스틸러스 리저브|Yamazaki Distiller's Reserve|일본
+야마자키 12년|Yamazaki 12|일본|12
+야마자키 18년|Yamazaki 18|일본|18
+하쿠슈 디스틸러스 리저브|Hakushu Distiller's Reserve|일본
+하쿠슈 12년|Hakushu 12|일본|12
+요이치|Yoichi|일본
+미야기쿄|Miyagikyo|일본
+카발란 클래식|Kavalan Classic|대만
+카발란 솔리스트 비노 바리끄|Kavalan Solist Vinho Barrique|대만
+카발란 솔리스트 올로로소 셰리|Kavalan Solist Oloroso Sherry|대만||올로로쏘 쉐리
+암룻 퓨전|Amrut Fusion|인도
+기원|Ki One|한국||쓰리소사이어티스
+# blended
+조니워커 레드 라벨|Johnnie Walker Red Label|스코틀랜드
+조니워커 블랙 라벨 12년|Johnnie Walker Black Label 12|스코틀랜드|12
+조니워커 더블 블랙|Johnnie Walker Double Black|스코틀랜드
+조니워커 그린 라벨 15년|Johnnie Walker Green Label 15|스코틀랜드|15
+조니워커 골드 라벨 리저브|Johnnie Walker Gold Label Reserve|스코틀랜드
+조니워커 18년|Johnnie Walker 18|스코틀랜드|18
+조니워커 블루 라벨|Johnnie Walker Blue Label|스코틀랜드
+발렌타인 파이니스트|Ballantine's Finest|스코틀랜드
+발렌타인 12년|Ballantine's 12|스코틀랜드|12
+발렌타인 17년|Ballantine's 17|스코틀랜드|17
+발렌타인 21년|Ballantine's 21|스코틀랜드|21
+발렌타인 30년|Ballantine's 30|스코틀랜드|30
+시바스 리갈 12년|Chivas Regal 12|스코틀랜드|12
+시바스 리갈 미즈나라|Chivas Regal Mizunara|스코틀랜드
+시바스 리갈 18년|Chivas Regal 18|스코틀랜드|18
+로얄 살루트 21년|Royal Salute 21|스코틀랜드|21
+듀어스 12년|Dewar's 12|스코틀랜드|12
+듀어스 15년|Dewar's 15|스코틀랜드|15
+몽키 숄더|Monkey Shoulder|스코틀랜드
+네이키드 몰트|Naked Malt|스코틀랜드
+페이머스 그라우스|The Famous Grouse|스코틀랜드
+올드 파 12년|Old Parr 12|스코틀랜드|12
+윈저 12년|Windsor 12|스코틀랜드|12
+윈저 17년|Windsor 17|스코틀랜드|17
+임페리얼 12년|Imperial 12|스코틀랜드|12
+제임슨|Jameson|아일랜드
+제임슨 블랙 배럴|Jameson Black Barrel|아일랜드
+부쉬밀 블랙 부쉬|Bushmills Black Bush|아일랜드||부시밀스
+히비키 하모니|Hibiki Japanese Harmony|일본
+히비키 21년|Hibiki 21|일본|21
+산토리 가쿠빈|Suntory Kakubin|일본||카쿠빈
+니카 프롬 더 배럴|Nikka From The Barrel|일본
+# bourbon
+메이커스 마크|Maker's Mark|켄터키
+메이커스 마크 46|Maker's Mark 46|켄터키
+버팔로 트레이스|Buffalo Trace|켄터키
+와일드 터키 101|Wild Turkey 101|켄터키
+와일드 터키 레어 브리드|Wild Turkey Rare Breed|켄터키
+러셀 리저브 10년|Russell's Reserve 10|켄터키|10
+러셀 리저브 싱글 배럴|Russell's Reserve Single Barrel|켄터키
+우드포드 리저브|Woodford Reserve|켄터키
+짐 빔 화이트|Jim Beam White|켄터키
+짐 빔 블랙|Jim Beam Black|켄터키
+놉 크릭 9년|Knob Creek 9|켄터키|9
+놉 크릭 12년|Knob Creek 12|켄터키|12
+부커스|Booker's|켄터키
+베이커스 7년|Baker's 7|켄터키|7
+베이즐 헤이든|Basil Hayden|켄터키
+이글 레어 10년|Eagle Rare 10|켄터키|10
+블랑톤 오리지널|Blanton's Original|켄터키||블랑톤스
+에반 윌리엄스 블랙|Evan Williams Black|켄터키
+에반 윌리엄스 싱글 배럴|Evan Williams Single Barrel|켄터키
+포 로지스|Four Roses|켄터키
+포 로지스 스몰 배치|Four Roses Small Batch|켄터키
+포 로지스 싱글 배럴|Four Roses Single Barrel|켄터키
+일라이저 크레이그 스몰 배치|Elijah Craig Small Batch|켄터키||엘라이자
+1792 스몰 배치|1792 Small Batch|켄터키
+올드 포레스터 1920|Old Forester 1920|켄터키
+불렛 버번|Bulleit Bourbon|켄터키
+믹터스 US★1 버번|Michter's US★1 Bourbon|켄터키
+웰러 스페셜 리저브|W.L. Weller Special Reserve|켄터키
+웰러 앤티크 107|Old Weller Antique 107|켄터키
+웰러 12년|W.L. Weller 12|켄터키|12
+스태그|Stagg|켄터키
+잭 다니엘스|Jack Daniel's Old No. 7|테네시||잭다니엘
+잭 다니엘스 싱글 배럴|Jack Daniel's Single Barrel|테네시||잭다니엘
+젠틀맨 잭|Gentleman Jack|테네시||잭다니엘
+# rye
+불렛 라이|Bulleit Rye|
+와일드 터키 101 라이|Wild Turkey 101 Rye|켄터키
+사제락 라이|Sazerac Rye|켄터키
+리튼하우스 라이|Rittenhouse Rye|켄터키
+믹터스 US★1 라이|Michter's US★1 Rye|켄터키
+놉 크릭 라이|Knob Creek Rye|켄터키
+우드포드 리저브 라이|Woodford Reserve Rye|켄터키
+템플턴 라이|Templeton Rye|
+휘슬피그 10년|WhistlePig 10|버몬트|10
+# otherWhisky
+레드브레스트 12년|Redbreast 12|아일랜드|12
+그린 스팟|Green Spot|아일랜드
+산토리 치타|Suntory Chita|일본
+크라운 로얄|Crown Royal|캐나다
+캐나디안 클럽|Canadian Club|캐나다
+# red
+샤토 마고|Château Margaux|마고|카베르네 소비뇽
+샤토 라피트 로칠드|Château Lafite Rothschild|포이약|카베르네 소비뇽
+샤토 무통 로칠드|Château Mouton Rothschild|포이약|카베르네 소비뇽
+샤토 라투르|Château Latour|포이약|카베르네 소비뇽
+샤토 오브리옹|Château Haut-Brion|보르도
+페트뤼스|Pétrus|포므롤|메를로
+샤토 슈발 블랑|Château Cheval Blanc|생테밀리옹
+샤토 탈보|Château Talbot|보르도||딸보
+샤토 린치 바주|Château Lynch-Bages|포이약|카베르네 소비뇽
+샤토 퐁테 카네|Château Pontet-Canet|포이약|카베르네 소비뇽
+샤토 팔머|Château Palmer|마고
+샤토 지스쿠르|Château Giscours|마고
+샤토 코스 데스투르넬|Château Cos d'Estournel|보르도
+샤토 몽페라 루즈|Château Mont-Pérat Rouge|보르도||신의 물방울
+무통 카데 루즈|Mouton Cadet Rouge|보르도
+로마네 콩티|Domaine de la Romanée-Conti Romanée-Conti|부르고뉴|피노 누아|DRC
+루이 자도 부르고뉴 피노 누아|Louis Jadot Bourgogne Pinot Noir|부르고뉴|피노 누아
+조르주 뒤뵈프 보졸레 빌라주|Georges Duboeuf Beaujolais-Villages|보졸레|가메
+이기갈 코트 뒤 론|E. Guigal Côtes du Rhône Rouge|코트 뒤 론||꼬뜨 뒤 론
+샤토 드 보카스텔 샤토뇌프뒤파프|Château de Beaucastel Châteauneuf-du-Pape|샤토뇌프뒤파프
+사시카이아|Sassicaia|볼게리|카베르네 소비뇽
+오르넬라이아|Ornellaia|볼게리
+마세토|Masseto|토스카나|메를로|마쎄토
+티냐넬로|Tignanello|토스카나|산지오베제|띠냐넬로
+솔라이아|Solaia|토스카나|카베르네 소비뇽
+루체|Luce|토스카나
+카스텔로 반피 브루넬로 디 몬탈치노|Castello Banfi Brunello di Montalcino|몬탈치노|산지오베제
+루피노 리제르바 두칼레|Ruffino Riserva Ducale|키안티 클라시코|산지오베제
+피오 체사레 바롤로|Pio Cesare Barolo|바롤로|네비올로
+폰타나프레다 바롤로|Fontanafredda Barolo|바롤로|네비올로
+비에티 바롤로 카스틸리오네|Vietti Barolo Castiglione|바롤로|네비올로
+가야 바르바레스코|Gaja Barbaresco|바르바레스코|네비올로
+마시 코스타세라 아마로네|Masi Costasera Amarone|베네토
+산 마르차노 세산타니 프리미티보 디 만두리아|San Marzano Sessantanni Primitivo di Manduria|풀리아|프리미티보|마르자노
+베가 시실리아 우니코|Vega Sicilia Único|리베라 델 두에로
+마르케스 데 리스칼 레세르바|Marqués de Riscal Reserva|리오하|템프라니요
+무가 레세르바|Muga Reserva|리오하|템프라니요
+토레스 마스 라 플라나|Torres Mas La Plana|페네데스|카베르네 소비뇽
+오퍼스 원|Opus One|나파 밸리
+케이머스 카베르네 소비뇽|Caymus Cabernet Sauvignon|나파 밸리|카베르네 소비뇽|카이머스
+로버트 몬다비 나파 밸리 카베르네 소비뇽|Robert Mondavi Napa Valley Cabernet Sauvignon|나파 밸리|카베르네 소비뇽
+스택스 립 아르테미스|Stag's Leap Artemis|나파 밸리|카베르네 소비뇽
+덕혼 메를로|Duckhorn Merlot|나파 밸리|메를로
+실버 오크 알렉산더 밸리|Silver Oak Alexander Valley|소노마|카베르네 소비뇽
+텍스트북 카베르네 소비뇽|Textbook Cabernet Sauvignon|나파 밸리|카베르네 소비뇽
+조엘 고트 815 카베르네 소비뇽|Joel Gott 815 Cabernet Sauvignon|캘리포니아|카베르네 소비뇽
+메이오미 피노 누아|Meiomi Pinot Noir|캘리포니아|피노 누아
+아포틱 레드|Apothic Red|캘리포니아
+몬테스 알파 카베르네 소비뇽|Montes Alpha Cabernet Sauvignon|칠레|카베르네 소비뇽
+몬테스 알파 메를로|Montes Alpha Merlot|칠레|메를로
+몬테스 퍼플 앤젤|Montes Purple Angel|칠레|카르메네르|엔젤
+1865 카베르네 소비뇽|1865 Cabernet Sauvignon|칠레|카베르네 소비뇽|산 페드로
+알마비바|Almaviva|마이포|카베르네 소비뇽
+돈 멜초|Don Melchor|마이포|카베르네 소비뇽
+까시예로 델 디아블로 카베르네 소비뇽|Casillero del Diablo Cabernet Sauvignon|칠레|카베르네 소비뇽|디아블로
+코노 수르 비시클레타 피노 누아|Cono Sur Bicicleta Pinot Noir|칠레|피노 누아
+카테나 말벡|Catena Malbec|멘도사|말벡
+트라피체 말벡|Trapiche Malbec|멘도사|말벡
+테라자스 레세르바 말벡|Terrazas de los Andes Reserva Malbec|멘도사|말벡
+펜폴즈 그랜지|Penfolds Grange|호주|시라즈
+펜폴즈 빈 389|Penfolds Bin 389|호주
+펜폴즈 빈 407|Penfolds Bin 407|호주|카베르네 소비뇽
+펜폴즈 빈 28|Penfolds Bin 28|호주|시라즈
+투 핸즈 엔젤스 셰어|Two Hands Angels' Share|호주|시라즈|쉐어
+몰리두커 더 복서|Mollydooker The Boxer|호주|시라즈
+옐로우 테일 시라즈|Yellow Tail Shiraz|호주|시라즈
+19 크라임스 레드|19 Crimes Red|호주
+# white
+루이 라투르 코르통 샤를마뉴|Louis Latour Corton-Charlemagne|부르고뉴|샤르도네
+윌리엄 페브르 샤블리|William Fèvre Chablis|샤블리|샤르도네
+조셉 드루앙 샤블리|Joseph Drouhin Chablis|샤블리|샤르도네
+파스칼 졸리베 상세르|Pascal Jolivet Sancerre|상세르|소비뇽 블랑
+트림바크 리슬링|Trimbach Riesling|알자스|리슬링
+샤토 몽페라 블랑|Château Mont-Pérat Blanc|보르도
+클라우디 베이 소비뇽 블랑|Cloudy Bay Sauvignon Blanc|말버러|소비뇽 블랑|쇼비뇽
+킴 크로포드 소비뇽 블랑|Kim Crawford Sauvignon Blanc|말버러|소비뇽 블랑|쇼비뇽
+오이스터 베이 소비뇽 블랑|Oyster Bay Sauvignon Blanc|말버러|소비뇽 블랑|쇼비뇽
+빌라 마리아 소비뇽 블랑|Villa Maria Sauvignon Blanc|말버러|소비뇽 블랑|쇼비뇽
+도그 포인트 소비뇽 블랑|Dog Point Sauvignon Blanc|말버러|소비뇽 블랑|쇼비뇽
+쇼 앤 스미스 소비뇽 블랑|Shaw + Smith Sauvignon Blanc|호주|소비뇽 블랑|쇼비뇽
+켄달 잭슨 빈트너스 리저브 샤르도네|Kendall-Jackson Vintner's Reserve Chardonnay|캘리포니아|샤르도네
+브레드 앤 버터 샤르도네|Bread & Butter Chardonnay|캘리포니아|샤르도네
+샤토 몬텔레나 샤르도네|Chateau Montelena Chardonnay|나파 밸리|샤르도네
+파 니엔테 샤르도네|Far Niente Chardonnay|나파 밸리|샤르도네
+롬바우어 샤르도네|Rombauer Chardonnay|캘리포니아|샤르도네
+닥터 루젠 리슬링|Dr. Loosen Riesling|모젤|리슬링
+산타 마르게리타 피노 그리지오|Santa Margherita Pinot Grigio|이탈리아|피노 그리지오
+마르틴 코닥스 알바리뇨|Martín Códax Albariño|리아스 바이사스|알바리뇨
+# rose
+위스퍼링 엔젤|Whispering Angel|프로방스||로제
+미라발 로제|Miraval Rosé|프로방스
+도멘 탕피에 방돌 로제|Domaine Tempier Bandol Rosé|방돌
+베린저 화이트 진판델|Beringer White Zinfandel|캘리포니아|진판델
+# sparkling
+모엣 샹동 임페리얼|Moët & Chandon Impérial|샹파뉴||모엣샹동 샴페인
+뵈브 클리코 옐로 라벨|Veuve Clicquot Yellow Label|샹파뉴||샴페인
+돔 페리뇽|Dom Pérignon|샹파뉴||동 샴페인
+크루그 그랑 퀴베|Krug Grande Cuvée|샹파뉴||샴페인
+볼랭저 스페셜 퀴베|Bollinger Special Cuvée|샹파뉴||볼랑저 샴페인
+루이 로드레 크리스탈|Louis Roederer Cristal|샹파뉴||샴페인
+페리에 주에 그랑 브뤼|Perrier-Jouët Grand Brut|샹파뉴||샴페인
+페리에 주에 벨 에포크|Perrier-Jouët Belle Epoque|샹파뉴||샴페인
+루이나 블랑 드 블랑|Ruinart Blanc de Blancs|샹파뉴|샤르도네|샴페인
+떼땡져 브뤼 리저브|Taittinger Brut Réserve|샹파뉴||테탱제 샴페인
+로랑 페리에 라 퀴베|Laurent-Perrier La Cuvée|샹파뉴||샴페인
+폴 로저 브뤼 리저브|Pol Roger Brut Réserve|샹파뉴||샴페인
+파이퍼 하이직 퀴베 브뤼|Piper-Heidsieck Cuvée Brut|샹파뉴||샴페인
+멈 코르동 루즈|Mumm Cordon Rouge|샹파뉴||샴페인
+빌카르 살몽 브뤼 로제|Billecart-Salmon Brut Rosé|샹파뉴||샴페인
+프레시넷 코든 네그로|Freixenet Cordon Negro|스페인||카바
+라 마르카 프로세코|La Marca Prosecco|베네토||프로세꼬
+미오네토 프로세코|Mionetto Prosecco|베네토||프로세꼬
+간치아 모스카토 다스티|Gancia Moscato d'Asti|피에몬테|모스카토
+칸티 모스카토 다스티|Canti Moscato d'Asti|피에몬테|모스카토
+빌라 엠|Villa M|피에몬테|모스카토|빌라엠
+버니니 클래식|Bernini Classic|남아프리카공화국
+# dessert
+샤토 디켐|Château d'Yquem|소테른||이켐
+샤토 기로|Château Guiraud|소테른
+로얄 토카이 5 푸토뇨시|Royal Tokaji 5 Puttonyos|토카이|푸르민트
+이니스킬린 비달 아이스와인|Inniskillin Vidal Icewine|캐나다|비달
+그라함 10년 토니 포트|Graham's 10 Year Old Tawny Port|도우루
+테일러 LBV 포트|Taylor's Late Bottled Vintage Port|도우루
+샌드맨 루비 포트|Sandeman Ruby Port|도우루

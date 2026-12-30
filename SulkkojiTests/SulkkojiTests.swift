@@ -272,6 +272,42 @@ struct DrinkQueryTests {
     }
 }
 
+struct CatalogTests {
+    private func names(_ query: String) -> [String] { DrinkCatalog.search(query).map(\.name) }
+
+    @Test func everyLineIsReadable() {
+        #expect(DrinkCatalog.all.count > 250)
+        #expect(Set(DrinkCatalog.all.map(\.name)).count == DrinkCatalog.all.count)
+        #expect(Set(DrinkCatalog.all.map(\.style)) == Set(DrinkStyle.allCases))
+        for drink in DrinkCatalog.all {
+            #expect(!drink.name.isEmpty && !drink.english.isEmpty)
+            // 이름에 적힌 숙성 연수와 따로 적은 값이 같아야 한다.
+            if drink.style.kind == .whisky, let printed = drink.name.firstMatch(of: /(\d+)년/) { #expect(drink.age == Int(printed.1), "\(drink.name)") }
+        }
+    }
+
+    @Test func findsHoweverItIsTyped() {
+        #expect(names("탈리스커10").first == "탈리스커 10년")
+        #expect(names("talisker 10") == ["탈리스커 10년"])
+        #expect(names("chateau margaux") == ["샤토 마고"])
+        #expect(names("맥켈란 18") == ["맥캘란 18년 셰리 오크"])
+        #expect(names("아일라 16") == ["라가불린 16년"])
+        #expect(names("세상에 없는 술").isEmpty)
+        #expect(names("  ").count == DrinkCatalog.all.count)
+    }
+}
+
+@MainActor
+struct CatalogDraftTests {
+    @Test func pickedDrinkFillsTheFormAndSurvivesTheLabel() throws {
+        let picked = try #require(DrinkCatalog.search("라가불린 16").first)
+        let draft = RecordDraft(picked, isWish: true)
+        #expect(draft.canSave && draft.isWish && draft.style == .singleMalt && draft.age == 16 && draft.region == "아일라")
+        draft.apply(LabelReading(name: "Lagavulin", abv: 43))
+        #expect(draft.name == "라가불린 16년" && draft.abv == 43)
+    }
+}
+
 struct FormatAndMathTests {
     @Test func prices() {
         #expect(Format.price(89000, unit: .bottle) == "89,000원")

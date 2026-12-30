@@ -2,10 +2,18 @@ import PhotosUI
 import SwiftData
 import SwiftUI
 
-/// ＋를 눌렀을 때: 카메라, 이어서 기록.
+/// 새 술을 담는 첫 화면.
+enum AddStart: Identifiable {
+    case camera
+    case search(String)
+    var id: Bool { if case .camera = self { true } else { false } }
+}
+
+/// ＋를 눌렀을 때: 라벨을 찍거나 이름으로 찾고, 이어서 기록.
 struct AddFlow: View {
     /// 마시고 싶은 술만 보던 중이면 그쪽으로 시작한다.
     let startsAsWish: Bool
+    @State var start: AddStart
     let onSaved: (Drink) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -14,6 +22,18 @@ struct AddFlow: View {
     var body: some View {
         if let draft {
             RecordView(draft: draft, editing: nil, onSaved: onSaved)
+        } else if case .search(let text) = start {
+            SearchView(
+                text: text,
+                onPick: { draft = RecordDraft($0, isWish: startsAsWish) },
+                onName: { name in
+                    let new = RecordDraft(isWish: startsAsWish)
+                    new.binding(\.name, .name).wrappedValue = name
+                    draft = new
+                },
+                onCamera: { start = .camera },
+                onClose: { dismiss() }
+            )
         } else {
             CameraView(
                 onPhoto: { data in
@@ -22,7 +42,7 @@ struct AddFlow: View {
                     new.loadPhoto { data }
                     draft = new
                 },
-                onSkip: { draft = RecordDraft(isWish: startsAsWish) },
+                onSearch: { start = .search("") },
                 onClose: { dismiss() }
             )
         }

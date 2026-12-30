@@ -47,6 +47,14 @@ final class RecordDraft {
         sipCount = 1
     }
 
+    /// 목록에서 고른 술. 나중에 라벨을 찍어도 고른 값이 남는다.
+    init(_ drink: CatalogDrink, isWish: Bool) {
+        self.isWish = isWish
+        sipCount = 1
+        (name, style, region, grape, age) = (drink.name, drink.style, drink.region, drink.grape, drink.age)
+        markFilledFields()
+    }
+
     init(_ drink: Drink) {
         sipCount = max(drink.sips.count, 1)
         isWish = drink.isWish
@@ -67,6 +75,11 @@ final class RecordDraft {
         photo = drink.photo
         thumbnail = drink.thumbnail
         photoAspect = drink.photoAspect
+        markFilledFields()
+    }
+
+    /// 채워져 있는 칸은 사람이 쓴 것으로 본다.
+    private func markFilledFields() {
         if !name.isEmpty { edited.insert(.name) }
         edited.insert(.style)
         if vintage != nil { edited.insert(.vintage) }

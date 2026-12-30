@@ -8,7 +8,8 @@ struct RootView: View {
     @Query private var drinks: [Drink]
     @State private var tab = Tab.rack
     @State private var query = DrinkQuery()
-    @State private var isAdding = false
+    /// 새 술을 담는 화면이 어디에서 시작하는지. 비어 있으면 닫힌 상태.
+    @State private var adding: AddStart?
     /// 가운데에 온 카드.
     @State private var current: UUID?
     /// 꽂이에서 들어 올린 카드.
@@ -24,6 +25,9 @@ struct RootView: View {
     /// 선반에 보이는 순서. 꺼낸 병은 조건에서 벗어나도 닫을 때까지 자리를 지킨다.
     private var shelved: [Drink] { query.apply(to: drinks, keeping: opened?.drink.id) }
 
+    /// 마시고 싶은 술은 손에 병이 없으니 이름으로 찾는 것부터 연다.
+    private func add() { adding = query.filter == .wish ? .search("") : .camera }
+
     var body: some View {
         ZStack {
             PixelTile(image: PixelTile.wall, dot: 3).ignoresSafeArea()
@@ -32,15 +36,15 @@ struct RootView: View {
                     switch tab {
                     case .rack:
                         RackView(drinks: query.withoutSearch.apply(to: drinks, keeping: opened?.drink.id), query: $query, current: $current, lifted: $lifted, arriving: $arriving,
-                                 absent: absent, isCovered: isAdding, isEmpty: drinks.isEmpty, onAdd: { isAdding = true }) { opened = OpenedCard(drink: $0, source: $1, from: .rack) }
+                                 absent: absent, isCovered: adding != nil, isEmpty: drinks.isEmpty, onAdd: { add() }) { opened = OpenedCard(drink: $0, source: $1, from: .rack) }
                     case .shelf:
-                        ShelfView(drinks: shelved, query: $query, hidden: absent) { drink, source in
+                        ShelfView(drinks: shelved, query: $query, hidden: absent, onFind: { adding = .search($0) }) { drink, source in
                             opened = OpenedCard(drink: drink, source: source, from: .shelf, order: shelved.map(\.id))
                         }
                     }
                 }
                 .frame(maxHeight: .infinity)
-                NavigationBar(tab: $tab) { isAdding = true }
+                NavigationBar(tab: $tab) { add() }
             }
             .ignoresSafeArea(.keyboard)
             .visualEffect { [isSpread] content, proxy in content.offset(y: isSpread ? proxy.size.height + 80 : 0) }
@@ -60,8 +64,8 @@ struct RootView: View {
         .onChange(of: opened.map { query.includes($0.drink) }) { _, isIncluded in
             if isIncluded == false { query.filter = .all }
         }
-        .fullScreenCover(isPresented: $isAdding) {
-            AddFlow(startsAsWish: query.filter == .wish) { drink in
+        .fullScreenCover(item: $adding) { start in
+            AddFlow(startsAsWish: query.filter == .wish, start: start) { drink in
                 if !query.includes(drink) { query.filter = .all }
                 query.search = ""
                 tab = .rack

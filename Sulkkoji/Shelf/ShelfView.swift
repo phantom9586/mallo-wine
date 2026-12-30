@@ -6,6 +6,8 @@ struct ShelfView: View {
     @Binding var query: DrinkQuery
     /// 꺼내서 자리가 빈 병.
     let hidden: UUID?
+    /// 새로 꽂을 술을 이 이름으로 찾는다.
+    let onFind: (String) -> Void
     let onOpen: (Drink, CGRect) -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -16,7 +18,7 @@ struct ShelfView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                searchField
+                SearchField(prompt: "꽂아 둔 술 검색", text: $query.search, focus: $isSearching)
                 sortMenu
             }
             .padding(.horizontal, 20)
@@ -30,43 +32,31 @@ struct ShelfView: View {
         }
     }
 
-    @ViewBuilder private func content(height: CGFloat) -> some View {
-        if drinks.isEmpty, !query.search.isEmpty || query.filter != .all {
-            Text(query.search.isEmpty ? query.filter.emptyText : "‘\(query.search)’에 맞는 술이 없어요")
-                .font(.headline)
-                .foregroundStyle(Color.labelPaper)
-                .padding(.top, 40)
-        } else {
-            LazyVStack(spacing: 0) {
-                ForEach(Shelves.rows(count: drinks.count, columns: columns, atLeast: Int(height / 240) + 1), id: \.self) { row in
-                    ShelfRow(drinks: row.map { $0 < drinks.count ? drinks[$0] : nil }, hidden: hidden, onOpen: onOpen)
-                }
+    private func content(height: CGFloat) -> some View {
+        LazyVStack(spacing: 0) {
+            ForEach(Shelves.rows(count: drinks.count, columns: columns, atLeast: Int(height / 240) + 1), id: \.self) { row in
+                ShelfRow(drinks: row.map { $0 < drinks.count ? drinks[$0] : nil }, hidden: hidden, onOpen: onOpen)
             }
-            .padding(.bottom, 24)
         }
+        .padding(.bottom, 24)
+        .overlay(alignment: .top) { if drinks.isEmpty { emptyNote } }
     }
 
-    private var searchField: some View {
-        HStack(spacing: 10) {
-            PixelIcon(.search, dot: 4 / 3).foregroundStyle(Color.mutedInk)
-            TextField("검색", text: $query.search, prompt: Text("검색").foregroundStyle(Color.mutedInk))
+    /// 빈 선반 앞에 붙은 안내. 찾던 이름으로 바로 새 술을 꽂을 수 있다.
+    private var emptyNote: some View {
+        VStack(spacing: 20) {
+            Text(query.search.isEmpty ? query.filter.emptyText : "‘\(query.search)’ 검색 결과가 없어요")
+                .font(.headline)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(Color.labelPaper)
-                .focused($isSearching)
-                .submitLabel(.search)
-                .autocorrectionDisabled()
-            if !query.search.isEmpty {
-                Button { query.search = "" } label: {
-                    PixelIcon(.close, dot: 1).foregroundStyle(Color.fadedInk).frame(width: 32, height: 44).contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("검색어 지우기")
-            }
+            Button("술 찾기") { onFind(query.search) }
+                .buttonStyle(PixelTextButtonStyle())
         }
-        .padding(.horizontal, 14)
-        .frame(minHeight: 48)
-        .pixelPanel(.cellarDark)
-        .contentShape(.rect)
-        .onTapGesture { isSearching = true }
+        .padding(20)
+        .frame(maxWidth: 300)
+        .pixelPanel()
+        .padding(.top, 28)
+        .padding(.horizontal, 20)
     }
 
     private var sortMenu: some View {
