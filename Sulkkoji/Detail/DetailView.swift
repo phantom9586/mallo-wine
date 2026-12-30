@@ -54,6 +54,7 @@ struct CardDetail: View {
     /// 돌아갈 자리가 없어서 그 자리에서 사라진다.
     @State private var isGone = false
     @State private var sipTarget: SipTarget?
+    @State private var isPricing = false
     /// 막 마신 술 위에 남아 있는 흐린 그림의 높이. 0이 되면 색이 다 찬 것.
     @State private var ghost: CGFloat = 0
     @State private var isGhostly = false
@@ -101,6 +102,7 @@ struct CardDetail: View {
         }
         .fullScreenCover(isPresented: $isEditing, onDismiss: fill) { RecordView(draft: RecordDraft(drink), editing: drink) }
         .sheet(item: $sipTarget, onDismiss: fill) { SipSheet(drink: drink, index: $0.index, sip: $0.sip) }
+        .sheet(isPresented: $isPricing) { WishPriceSheet(drink: drink) }
         .onAppear { sipCountBefore = drink.sips.count }
         .onChange(of: drink.isWish) { _, isWish in
             isGhostly = !isWish
@@ -209,11 +211,7 @@ struct CardDetail: View {
         .padding(.top, 4)
         .padding(.bottom, 8)
         .background {
-            // 내려 읽는 글자가 버튼과 겹치지 않게 받친다.
-            Color.cellarDark
-                .overlay(alignment: .bottom) { Color.lifted.frame(height: 3) }
-                .ignoresSafeArea(edges: .top)
-                .opacity(max(scrollY / 8, 0))
+            BarBackground(edge: .top).opacity(max(scrollY / 8, 0))
         }
         .opacity(isSpread ? 1 : 0)
     }
@@ -257,11 +255,17 @@ struct CardDetail: View {
     private var information: some View {
         VStack(alignment: .leading, spacing: 28) {
             heading
-            Button(drink.isWish ? "마셨어요" : "또 마셨어요") {
-                // 지난번 별점과 가격에서 시작해서, 달라진 것만 고치면 된다.
-                sipTarget = SipTarget(sip: Sip(rating: drink.rating, price: drink.price, unit: drink.priceUnit))
-            }
+            VStack(spacing: 8) {
+                Button(drink.isWish ? "마셨어요" : "또 마셨어요") {
+                    // 지난번 별점과 가격에서 시작해서, 달라진 것만 고치면 된다.
+                    sipTarget = SipTarget(sip: Sip(rating: drink.rating, price: drink.price, unit: drink.priceUnit))
+                }
                 .buttonStyle(PixelTextButtonStyle(isPrimary: drink.isWish))
+                if drink.isWish {
+                    Button("가격 알아보기") { isPricing = true }
+                        .buttonStyle(PixelTextButtonStyle(isPrimary: false))
+                }
+            }
             if !drink.note.isEmpty {
                 Text(drink.note)
                     .lineSpacing(5)

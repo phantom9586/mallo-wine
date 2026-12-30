@@ -63,7 +63,7 @@ struct RecordView: View {
     @State private var confirmsDiscard = false
     @State private var savedCount = 0
     @State private var saveFailed = false
-    @State private var changed = false
+    @State private var scrollY: CGFloat = 0
     @FocusState private var focus: Focus?
 
     enum Focus { case name, price, note, grape, region, vintage, age, abv }
@@ -85,6 +85,7 @@ struct RecordView: View {
                     }
                     VStack(spacing: 8) {
                         PriceField(price: $draft.price, unit: $draft.priceUnit, focus: $focus)
+                        if draft.isWish { DailyshotButton(name: draft.name) }
                         note
                         if !draft.isWish {
                             DrankAtField(title: draft.sipCount > 1 ? "마지막으로 마신 날" : "마신 날", date: $draft.drankAt, color: draft.style.color)
@@ -105,11 +106,7 @@ struct RecordView: View {
                         .padding(.horizontal, 20)
                         .padding(.top, 12)
                         .padding(.bottom, 4)
-                        .background {
-                            Color.cellarDark
-                                .overlay(alignment: .top) { Color.lifted.frame(height: 3) }
-                                .ignoresSafeArea()
-                        }
+                        .background { BarBackground(edge: .bottom) }
                 } else {
                     // 숫자 키패드에는 닫는 키가 없어서 늘 키보드 위에 붙여 둔다.
                     Button { focus = nil } label: {
@@ -119,24 +116,20 @@ struct RecordView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
+                    .background { BarBackground(edge: .bottom) }
                 }
             }
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { scrollY = min($1, 8) }
+            .overlay(alignment: .top) { topBar }
             .toolbarVisibility(.hidden, for: .navigationBar)
         }
         .photosPicker(isPresented: $picksPhoto, selection: $pickedItem, matching: .images)
         .onChange(of: pickedItem) { _, item in
             guard let item else { return }
-            changed = true
             // 비워 둬야 같은 사진을 다시 고를 수 있다.
             pickedItem = nil
             draft.loadPhoto { try? await item.loadTransferable(type: Data.self) }
         }
-        .onChange(of: draft.rating) { changed = true }
-        .onChange(of: focus) { if focus != nil { changed = true } }
-        .onChange(of: draft.tastes) { changed = true }
-        .onChange(of: draft.aromas) { changed = true }
-        .onChange(of: draft.drankAt) { changed = true }
-        .onChange(of: draft.priceUnit) { changed = true }
         .alert("저장하지 못했어요", isPresented: $saveFailed) {} message: {
             Text("적은 내용은 그대로 있어요. 아이폰 저장 공간을 확인하고 다시 저장해 주세요.")
         }
@@ -152,10 +145,7 @@ struct RecordView: View {
             Menu {
                 Button("사진 고르기", systemImage: "photo.on.rectangle") { picksPhoto = true }
                 if draft.photo != nil || draft.isLoadingPhoto {
-                    Button("사진 빼기", systemImage: "trash", role: .destructive) {
-                        draft.removePhoto()
-                        changed = true
-                    }
+                    Button("사진 빼기", systemImage: "trash", role: .destructive) { draft.removePhoto() }
                 }
             } label: {
                 CardFace(draft: draft, dot: 7 / 3)
@@ -181,15 +171,27 @@ struct RecordView: View {
                 .padding(.horizontal, -20)
                 .padding(.top, -400)
         }
-        .overlay(alignment: .topLeading) {
-            PixelIconButton("닫기", .close) {
-                if changed || (editing == nil && (draft.photo != nil || draft.isLoadingPhoto)) { confirmsDiscard = true } else { dismiss() }
-            }
-            .confirmationDialog("저장하지 않고 닫을까요?", isPresented: $confirmsDiscard, titleVisibility: .visible) {
-                Button("저장 안 함", role: .destructive) { dismiss() }
-            }
-            .padding(.top, 4)
+    }
+
+    /// 내려 적는 동안에도 닫을 수 있게 위에 붙여 둔다.
+    private var topBar: some View {
+        PixelIconButton("닫기", .close) {
+            if draft.hasChanges { confirmsDiscard = true } else { close() }
         }
+        .confirmationDialog("저장하지 않고 닫을까요?", isPresented: $confirmsDiscard, titleVisibility: .visible) {
+            Button("저장 안 함", role: .destructive, action: close)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
+        .background { BarBackground(edge: .top).opacity(max(scrollY / 8, 0)) }
+    }
+
+    /// 읽고 있던 사진은 버린다.
+    private func close() {
+        draft.cancelPhotoWork()
+        dismiss()
     }
 
     @ViewBuilder private var labelStatus: some View {
@@ -229,7 +231,6 @@ struct RecordView: View {
             withAnimation(.settle) { draft.isWish = isWish }
             // 바꾸면 오늘 마신 것, 오늘 담은 것으로 시작한다.
             if let editing { draft.drankAt = isWish == editing.isWish ? editing.drankAt : .now }
-            changed = true
         })
     }
 
@@ -258,14 +259,12 @@ struct RecordView: View {
             } set: { kind in
                 guard kind != draft.style.kind else { return }
                 withAnimation(.settle) { draft.binding(\.style, .style).wrappedValue = kind.styles[0] }
-                changed = true
             })
             HStack(spacing: 4) {
                 ForEach(draft.style.kind.styles) { style in
                     let isOn = draft.style == style
                     Button {
                         withAnimation(.settle) { draft.binding(\.style, .style).wrappedValue = style }
-                        changed = true
                     } label: {
                         VStack(spacing: 6) {
                             PixelImage(image: PixelArt.sample(style), dot: 1)

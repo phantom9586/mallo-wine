@@ -48,6 +48,8 @@ final class Drink {
     var thumbnail: Data?
     /// 가로 ÷ 세로
     var photoAspect = 0.75
+    /// 사진에서 오려 내 선반에 세우는 병. nil은 아직 안 오려 본 것, 빈 Data는 세울 만한 병이 없는 것.
+    var cutout: Data?
 
     init() {}
 
@@ -95,6 +97,12 @@ nonisolated enum Format {
 
     static func digits(_ text: String, max: Int) -> Int? {
         Int(text.filter { $0.isASCII && $0.isNumber }.prefix(max))
+    }
+
+    /// 숫자와 소수점 하나만 남긴다.
+    static func decimal(_ text: String) -> String {
+        let parts = text.replacingOccurrences(of: ",", with: ".").filter { $0.isASCII && $0.isNumber || $0 == "." }.split(separator: ".", omittingEmptySubsequences: false)
+        return parts.count < 2 ? String(parts.first ?? "") : parts[0] + "." + parts.dropFirst().joined()
     }
 
     static func abv(_ value: Double) -> String {
@@ -160,7 +168,7 @@ struct DrinkQuery: Equatable {
         return drinks
             .filter { drink in
                 drink.id == kept
-                    || includes(drink) && words.allSatisfy { word in Self.haystack(drink).localizedStandardContains(word) }
+                    || includes(drink) && Self.matches(drink, words)
             }
             .sorted { a, b in
                 switch sort {
@@ -169,6 +177,12 @@ struct DrinkQuery: Equatable {
                 default: (a.drankAt, a.createdAt) > (b.drankAt, b.createdAt)
                 }
             }
+    }
+
+    private static func matches(_ drink: Drink, _ words: [String]) -> Bool {
+        guard !words.isEmpty else { return true }
+        let text = haystack(drink)
+        return words.allSatisfy(text.localizedStandardContains)
     }
 
     private static func haystack(_ d: Drink) -> String {

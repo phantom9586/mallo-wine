@@ -6,6 +6,7 @@ enum Tab { case rack, shelf }
 /// 꽂이, 추가, 선반. 뽑은 카드는 이 위에 겹쳐 연다.
 struct RootView: View {
     @Query private var drinks: [Drink]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var tab = Tab.rack
     @State private var query = DrinkQuery()
     /// 새 술을 담는 화면이 어디에서 시작하는지. 비어 있으면 닫힌 상태.
@@ -55,11 +56,12 @@ struct RootView: View {
                            lostItsPlace: opened.from == .shelf && (opened.order != shelved.map(\.id) || query.apply(to: [opened.drink]).isEmpty)) {
                     self.opened = nil
                     absent = nil
-                    withAnimation(.settle) { lifted = nil }
+                    withAnimation(reduceMotion ? nil : .settle) { lifted = nil }
                 }
                 .id(opened.drink.id)
             }
         }
+        .background { BottleCutter() }
         // 마셔서 '마시고 싶은 술'에서 빠지면, 뒤에서 미리 전체로 바꿔 둔다.
         .onChange(of: opened.map { query.includes($0.drink) }) { _, isIncluded in
             if isIncluded == false { query.filter = .all }
@@ -72,6 +74,28 @@ struct RootView: View {
                 arriving = drink.id
                 current = drink.id
             }
+        }
+    }
+}
+
+/// 사진에서 아직 병을 오려 보지 않은 술을 한 병씩 처리한다. 카드를 넘길 때마다 훑지 않게 화면과 떼어 놓는다.
+private struct BottleCutter: View {
+    @Query private var drinks: [Drink]
+    @Environment(\.modelContext) private var context
+    /// 이번에는 못 오린 술. 앱을 다시 켜면 또 해 본다.
+    @State private var failed: Set<UUID> = []
+
+    private var next: Drink? { drinks.first { $0.cutout == nil && $0.thumbnail != nil && !failed.contains($0.id) } }
+
+    var body: some View {
+        Color.clear.task(id: next.map { "\($0.id)-\($0.thumbnail?.count ?? 0)" }) {
+            guard let drink = next, let photo = drink.photo ?? drink.thumbnail else { return }
+            let cutout = await BottleCutout.make(from: photo)
+            // 오리는 사이 지웠거나 사진을 바꿨으면 버린다.
+            guard !Task.isCancelled, drink.modelContext != nil, (drink.photo ?? drink.thumbnail) == photo else { return }
+            guard let cutout else { failed.insert(drink.id); return }
+            drink.cutout = cutout
+            try? context.save()
         }
     }
 }
@@ -127,26 +151,33 @@ struct FilterBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            button(.all, .allBottles)
-            button(.wine, .wineGlass)
-            button(.whisky, .tumbler)
-            button(.wish, .heart)
+            button(.all, "전체", PixelPicture.bottles)
+            button(.wine, "와인", PixelPicture.wineGlass)
+            button(.whisky, "위스키", PixelPicture.tumbler)
+            button(.wish, "찜", PixelPicture.heart)
         }
         .pixelPanel(.cellarDark)
         .sensoryFeedback(.selection, trigger: filter)
     }
 
-    private func button(_ value: DrinkFilter, _ glyph: PixelGlyph) -> some View {
+    private func button(_ value: DrinkFilter, _ title: String, _ picture: CGImage) -> some View {
         Button { filter = value } label: {
-            PixelIcon(glyph, dot: 5 / 3)
-                .foregroundStyle(filter == value ? Color.labelPaper : .mutedInk.opacity(0.7))
+            VStack(spacing: 3) {
+                PixelImage(image: picture, dot: 5 / 3).frame(height: 24, alignment: .bottom)
+                Text(title)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(filter == value ? Color.labelPaper : .fadedInk)
+            }
+                .opacity(filter == value ? 1 : 0.7)
                 // 네 칸이 가운데로 내려오는 전선에 닿지 않는 너비.
-                .frame(width: 42, height: 44)
+                .frame(width: 42, height: 52)
                 .background { if filter == value { PixelBox().fill(Color.lifted) } }
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(value.title)
+        // 자리가 좁아 글자를 못 키우니, 길게 누르면 크게 보여준다.
+        .accessibilityShowsLargeContentViewer { Text(value.title) }
         .accessibilityAddTraits(filter == value ? .isSelected : [])
     }
 }

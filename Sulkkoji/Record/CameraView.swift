@@ -69,14 +69,27 @@ struct CameraView: View {
                 case .ready:
                     CameraPreview(session: camera.session) { camera.focus(at: $0) }
                         .overlay {
-                            // 라벨을 맞출 자리.
+                            // 병을 맞출 자리.
                             LabelCorners()
                                 .fill(Color.labelPaper)
-                                .padding(.horizontal, 56)
-                                .padding(.vertical, 72)
+                                .padding(.horizontal, 96)
+                                .padding(.top, 20)
+                                .padding(.bottom, 64)
                                 .allowsHitTesting(false)
                         }
-                        .accessibilityLabel("라벨이 화면에 꽉 차게 찍어 주세요.")
+                        .overlay(alignment: .bottom) {
+                            Text("병 전체를 찍으면 선반에 그 병이 놓여요")
+                                .font(.footnote)
+                                .multilineTextAlignment(.center)
+                                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                                .foregroundStyle(Color.labelPaper)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .pixelPanel(.cellarDark)
+                                .padding(12)
+                                .allowsHitTesting(false)
+                        }
+                        .accessibilityLabel("병 전체가 나오고 라벨이 보이게 찍어 주세요.")
                 case .denied:
                     message("카메라가 꺼져 있어요") {
                         Button { openURL(URL(string: UIApplication.openSettingsURLString)!) } label: {
@@ -142,7 +155,7 @@ private struct SideLabel: View {
     var body: some View {
         VStack(spacing: 8) {
             PixelIcon(glyph).frame(height: 24)
-            Text(title).font(.footnote)
+            Text(title).font(.footnote).multilineTextAlignment(.center)
         }
         .foregroundStyle(Color.labelPaper)
         .frame(maxWidth: .infinity, minHeight: 60)
@@ -170,12 +183,15 @@ nonisolated final class Camera: NSObject, AVCapturePhotoCaptureDelegate, @unchec
     private let output = AVCapturePhotoOutput()
     private let queue = DispatchQueue(label: "io.github.phantom9586.sulkkoji.camera")
     private let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
+    /// 켜지는 사이 화면이 닫혔는지.
+    private var isStopped = false
     private var pending: CheckedContinuation<Data?, Never>?
 
     var hasTorch: Bool { device?.hasTorch ?? false }
 
     func start() async -> CameraView.CameraState {
         guard let device else { return .missing }
+        queue.async { [self] in isStopped = false }
         guard await AVCaptureDevice.requestAccess(for: .video) else { return .denied }
         return await withCheckedContinuation { continuation in
             queue.async { [self] in
@@ -190,6 +206,7 @@ nonisolated final class Camera: NSObject, AVCapturePhotoCaptureDelegate, @unchec
                     session.commitConfiguration()
                 }
                 guard !session.inputs.isEmpty else { return continuation.resume(returning: .missing) }
+                guard !isStopped else { return continuation.resume(returning: .starting) }
                 session.startRunning()
                 continuation.resume(returning: .ready)
             }
@@ -198,6 +215,7 @@ nonisolated final class Camera: NSObject, AVCapturePhotoCaptureDelegate, @unchec
 
     func stop() {
         queue.async { [self] in
+            isStopped = true
             session.stopRunning()
             finish(nil)
         }

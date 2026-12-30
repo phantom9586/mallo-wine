@@ -42,9 +42,13 @@ final class RecordDraft {
 
     private var readingCount = 0
 
+    /// 저장하지 않고 닫을 때 견줄 처음 값.
+    private var original = Content()
+
     init(isWish: Bool = false) {
         self.isWish = isWish
         sipCount = 1
+        original = content
     }
 
     /// 목록에서 고른 술. 나중에 라벨을 찍어도 고른 값이 남는다.
@@ -53,6 +57,7 @@ final class RecordDraft {
         sipCount = 1
         (name, style, region, grape, age) = (drink.name, drink.style, drink.region, drink.grape, drink.age)
         markFilledFields()
+        original = content
     }
 
     init(_ drink: Drink) {
@@ -76,6 +81,7 @@ final class RecordDraft {
         thumbnail = drink.thumbnail
         photoAspect = drink.photoAspect
         markFilledFields()
+        original = content
     }
 
     /// 채워져 있는 칸은 사람이 쓴 것으로 본다.
@@ -88,6 +94,20 @@ final class RecordDraft {
         if age != nil { edited.insert(.age) }
         if abv != nil { edited.insert(.abv) }
     }
+
+    /// 사람이 고칠 수 있는 값 전부.
+    private struct Content: Equatable {
+        var name = "", style = DrinkStyle.red, rating = 0.0, price: Int?, priceUnit = PriceUnit.bottle, note = "", drankAt = Date.distantPast, isWish = false
+        var vintage: Int?, grape = "", region = "", age: Int?, abv: Double?, tastes: [TasteAxis: Int] = [:], aromas: Set<String> = [], thumbnail: Data?
+    }
+
+    private var content: Content {
+        Content(name: name, style: style, rating: rating, price: price, priceUnit: priceUnit, note: note, drankAt: drankAt, isWish: isWish,
+                vintage: vintage, grape: grape, region: region, age: age, abv: abv, tastes: tastes, aromas: aromas, thumbnail: thumbnail)
+    }
+
+    /// 저장하지 않고 닫으면 잃는 것이 있는지.
+    var hasChanges: Bool { isLoadingPhoto || content != original }
 
     var canSave: Bool { !isLoadingPhoto && !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -120,7 +140,7 @@ final class RecordDraft {
         return task
     }
 
-    private func cancelPhotoWork() {
+    func cancelPhotoWork() {
         photoTask?.cancel()
         readingCount += 1
         isLoadingPhoto = false
@@ -199,6 +219,8 @@ final class RecordDraft {
         drink.abv = isWine ? nil : abv
         drink.tastes = Dictionary(uniqueKeysWithValues: tastes.filter { !isWish && axes.contains($0.key) && $0.value > 0 }.map { ($0.key.rawValue, $0.value) })
         drink.aromas = style.aromaGroups.flatMap(\.aromas).filter { !isWish && aromas.contains($0) && known.contains($0) }
+        // 사진이 바뀌면 병도 새로 오린다.
+        if drink.thumbnail != thumbnail { drink.cutout = nil }
         drink.photo = photo
         drink.thumbnail = thumbnail
         drink.photoAspect = photoAspect

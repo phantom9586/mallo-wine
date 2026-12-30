@@ -51,7 +51,7 @@ struct CardFace: View {
 
     private static let cache: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
-        cache.countLimit = 40
+        cache.totalCostLimit = 40_000_000
         return cache
     }()
 
@@ -88,7 +88,7 @@ struct CardFace: View {
             .task(id: key) {
                 guard Self.cache.object(forKey: key as NSString) == nil,
                       let photo = await UIImage(data: thumbnail)?.byPreparingForDisplay() else { return }
-                Self.cache.setObject(photo, forKey: key as NSString)
+                Self.cache.setObject(photo, forKey: key as NSString, cost: photo.bytes)
                 loaded = photo
             }
         } else {
@@ -105,6 +105,11 @@ struct CardFace: View {
     @ViewBuilder private var shine: some View {
         if isLively, mark.polish != .plain { CardShine(polish: mark.polish, dot: dot) }
     }
+}
+
+extension UIImage {
+    /// 풀어 놓았을 때 차지하는 메모리.
+    var bytes: Int { cgImage.map { $0.bytesPerRow * $0.height } ?? 0 }
 }
 
 /// 그려 둔 카드와 병. 별점이나 사진을 고치면 열쇠가 달라져 새로 그린다.

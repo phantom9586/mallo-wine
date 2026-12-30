@@ -94,7 +94,12 @@ struct PixelTextButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         PixelKey(isPrimary: isPrimary, isPressed: configuration.isPressed) {
-            configuration.label.font(.headline).frame(maxWidth: .infinity, minHeight: 52)
+            configuration.label
+                .font(.headline)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 52)
         }
     }
 }
@@ -138,6 +143,18 @@ struct PixelIconButton: View {
     }
 }
 
+/// 스크롤한 내용이 버튼과 겹치지 않게 받치는 짙은 띠.
+struct BarBackground: View {
+    /// 띠가 맞닿은 화면 끝.
+    let edge: VerticalEdge
+
+    var body: some View {
+        Color.cellarDark
+            .overlay(alignment: edge == .top ? .bottom : .top) { Color.lifted.frame(height: 3) }
+            .ignoresSafeArea(edges: edge == .top ? .top : .bottom)
+    }
+}
+
 extension View {
     func pixelPanel(_ fill: Color = .raised) -> some View {
         background { PixelBox().fill(fill) }
@@ -166,19 +183,6 @@ nonisolated extension PixelGlyph {
     ..###..
     .##.##.
     .#...#.
-    """)
-    static let heart = PixelGlyph("""
-    ..###..###..
-    .####..####.
-    ############
-    ############
-    ############
-    ############
-    .##########.
-    ..########..
-    ...######...
-    ....####....
-    .....##.....
     """)
     static let smallHeart = PixelGlyph("""
     .##.##.
@@ -366,49 +370,6 @@ nonisolated extension PixelGlyph {
     #......#
     ###..###
     """)
-    static let allBottles = PixelGlyph("""
-    ..##........
-    ..##....##..
-    ..##....##..
-    .####...##..
-    ######.####.
-    ######.#####
-    ######.#####
-    ######.#####
-    ######.#####
-    ######.#####
-    ######.#####
-    ######.#####
-    """)
-    static let wineGlass = PixelGlyph("""
-    .##########.
-    .##......##.
-    .##########.
-    .##########.
-    ..########..
-    ...######...
-    .....##.....
-    .....##.....
-    .....##.....
-    .....##.....
-    ...######...
-    ..########..
-    """)
-    static let tumbler = PixelGlyph("""
-    ############
-    ##........##
-    ##........##
-    ##..###...##
-    ##..###.####
-    ############
-    ############
-    ############
-    .##########.
-    .##########.
-    .##########.
-    ..########..
-    """)
-
     /// 앱 이름 "술꽂이".
     static let wordmark: PixelGlyph = {
         var grid = Array(repeating: Array(repeating: Character("."), count: 63), count: 22)
@@ -454,4 +415,81 @@ nonisolated extension PixelGlyph {
         ".": ["..", "..", "..", "..", "..", "##", "##"],
         "×": [".....", "##.##", ".###.", "..#..", ".###.", "##.##", "....."],
     ]
+}
+
+/// 색이 여럿인 작은 그림. 글자마다 색이 정해져 있다.
+enum PixelPicture {
+    private static let colors: [Character: RGB] = [
+        "g": RGB(0xDCE6F0), "r": RGB(0xC2334D), "d": RGB(0x8A1F3A), "h": RGB(0xF07A86),
+        "a": RGB(0xE08A2C), "b": RGB(0xA85A1C), "y": RGB(0xF7BE62), "i": RGB(0xF6FBFF), "s": RGB(0xB9D3E6),
+        "G": RGB(0x3F9A5B), "D": RGB(0x23683F), "p": RGB(0xF4ECD6), "w": RGB(0x9A6238),
+    ]
+
+    private static func draw(_ art: String) -> CGImage {
+        let rows = art.split(separator: "\n")
+        var canvas = PixelCanvas(width: rows[0].count, height: rows.count)
+        for (y, row) in rows.enumerated() { for (x, mark) in row.enumerated() { canvas[x, y] = colors[mark] } }
+        return canvas.image()!
+    }
+
+    static let bottles = draw("""
+    ...rr.........
+    ...rr.........
+    ...GD....ww...
+    ...GD....ww...
+    ...GD....yb...
+    ..GGDD..yaab..
+    .GGGGDDyaaaab.
+    .GGGGDDyaaaab.
+    .ppppppyppppb.
+    .prrppppprrpp.
+    .ppppppyppppb.
+    .GGGGDDyaaaab.
+    .GGGGDDyaaaab.
+    .GGGGDDyaaaab.
+    """)
+    static let wineGlass = draw("""
+    ..gggggggggg..
+    ..g........g..
+    ..g........g..
+    ..grrrrrrrdg..
+    ..grhrrrrrdg..
+    ..grhrrrrrdg..
+    ...grrrrrdg...
+    ....grrrdg....
+    .....gggg.....
+    ......gg......
+    ......gg......
+    ......gg......
+    .....gggg.....
+    ...gggggggg...
+    """)
+    static let tumbler = draw("""
+    g............g
+    g............g
+    g...iiiii....g
+    g...issssi...g
+    gaaaissssiaabg
+    gayaissssiaabg
+    gayaiiiiiiaabg
+    gayaaaaaaaaabg
+    gaaaaaaaaaaabg
+    gaaaaaaaaaabbg
+    gggggggggggggg
+    .gggggggggggg.
+    """)
+    static let heart = draw("""
+    ..rrr...rrr..
+    .rhhrr.rrrrr.
+    rhhrrrrrrrrrd
+    rhrrrrrrrrrrd
+    rrrrrrrrrrrrd
+    rrrrrrrrrrrdd
+    .rrrrrrrrrdd.
+    ..rrrrrrrdd..
+    ...rrrrrdd...
+    ....rrrdd....
+    .....rdd.....
+    ......d......
+    """)
 }

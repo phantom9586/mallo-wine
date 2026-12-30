@@ -152,6 +152,23 @@ struct RecordDraftTests {
         #expect(draft.photoFailed && draft.photo == nil && !draft.isLoadingPhoto)
     }
 
+    @Test func onlyRealChangesAskBeforeClosing() {
+        let new = RecordDraft(isWish: true)
+        #expect(!new.hasChanges)
+        new.binding(\.name, .name).wrappedValue = "내가 적은 술"
+        #expect(new.hasChanges)
+
+        let drink = Drink()
+        drink.name = "바롤로"
+        drink.price = 89000
+        let edit = RecordDraft(drink)
+        #expect(!edit.hasChanges)
+        edit.price = 90000
+        #expect(edit.hasChanges)
+        edit.price = 89000
+        #expect(!edit.hasChanges)
+    }
+
     @Test func nameIsRequired() {
         let draft = RecordDraft()
         draft.name = "  "
@@ -309,6 +326,11 @@ struct CatalogDraftTests {
 }
 
 struct FormatAndMathTests {
+    @Test(arguments: [("43", "43"), ("43..", "43."), ("43%", "43"), ("-5", "5"), ("43,5", "43.5"), ("4.3.2", "4.32"), ("", "")])
+    func decimals(typed: String, kept: String) {
+        #expect(Format.decimal(typed) == kept)
+    }
+
     @Test func prices() {
         #expect(Format.price(89000, unit: .bottle) == "89,000원")
         #expect(Format.price(18000, unit: .glass) == "한 잔 18,000원")
@@ -390,5 +412,62 @@ struct PixelTests {
             #expect(layout.cardWidth < size.width)
             #expect(layout.cardTop + layout.cardHeight <= layout.rackTop + layout.sunk + 0.5)
         }
+    }
+}
+
+struct BottleCutoutTests {
+    /// 목 너비 60, 몸통 너비 200, 높이 700짜리 병.
+    private func bottle(neck: Double = 60, turned degrees: Double = 0, hand: Bool = false, top: Double = 100) -> [CGPoint] {
+        var points: [CGPoint] = []
+        for y in stride(from: 0.0, to: 700, by: 4) {
+            let half = y < 220 ? neck / 2 : 100
+            for x in stride(from: -half, to: hand && (400..<520).contains(y) ? 260 : half, by: 4) { points.append(CGPoint(x: x, y: y)) }
+        }
+        let place = CGAffineTransform(rotationAngle: degrees * .pi / 180).concatenating(CGAffineTransform(translationX: 500, y: top))
+        return points.map { $0.applying(place) }
+    }
+    private let size = CGSize(width: 1000, height: 1000)
+
+    @Test func uprightBottle() throws {
+        let found = try #require(BottleOutline(points: bottle(), in: size))
+        #expect(abs(found.angle) < 0.02)
+        #expect(abs(found.box.width - 200) < 14)
+        #expect(abs(found.box.height - 700) < 12)
+    }
+
+    @Test func tiltedBottleInAHandIsStraightened() throws {
+        let found = try #require(BottleOutline(points: bottle(turned: 18, hand: true), in: size))
+        #expect(abs(found.angle + 18 * .pi / 180) < 0.03)
+        #expect(abs(found.box.width - 200) < 20)
+    }
+
+    @Test(arguments: [-38.0, -30, 27, 35]) func steepTiltsAreStraightened(degrees: Double) throws {
+        let found = try #require(BottleOutline(points: bottle(neck: 40, turned: degrees, top: 200), in: size))
+        #expect(abs(found.angle + degrees * .pi / 180) < 0.03)
+        #expect(abs(found.box.height - 700) < 20)
+    }
+
+    @Test func boxesAndCutOffBottlesAreLeftOut() {
+        #expect(BottleOutline(points: bottle(neck: 200), in: size) == nil)
+        #expect(BottleOutline(points: bottle(top: 0), in: size) == nil)
+        #expect(BottleOutline(points: [], in: size) == nil)
+    }
+
+    @Test func newPhotoMakesANewCutout() {
+        let drink = Drink()
+        drink.thumbnail = Data([1])
+        drink.cutout = Data([2])
+        let same = RecordDraft(drink)
+        same.write(to: drink)
+        #expect(drink.cutout == Data([2]))
+        let changed = RecordDraft(drink)
+        changed.removePhoto()
+        changed.write(to: drink)
+        #expect(drink.cutout == nil)
+    }
+
+    @Test func dailyshotSearchKeepsTheWholeName() {
+        #expect(DailyshotButton.search(" 탈리스커 10년 ").absoluteString.removingPercentEncoding == "https://dailyshot.co/m/search/result?q=탈리스커 10년")
+        #expect(DailyshotButton.search("A&B").absoluteString.hasSuffix("q=A%26B"))
     }
 }

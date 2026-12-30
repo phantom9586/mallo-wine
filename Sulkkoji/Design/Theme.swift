@@ -104,7 +104,7 @@ struct PixelSegments<Value: Hashable>: View {
                         .foregroundStyle(isOn ? Color.labelPaper : .mutedInk)
                         .multilineTextAlignment(.center)
                         .padding(.vertical, 6)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
                         .background { if isOn { PixelBox().fill(Color.lifted) } }
                         .contentShape(.rect)
                 }
@@ -112,6 +112,7 @@ struct PixelSegments<Value: Hashable>: View {
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .pixelPanel(.cellarDark)
         .sensoryFeedback(.selection, trigger: selection)
     }

@@ -119,7 +119,9 @@ private struct ABVField: View {
         .onAppear { text = shown }
         .onChange(of: value) { if Double(text) != value { text = shown } }
         .onChange(of: text) { _, new in
-            let parsed = Double(new.replacingOccurrences(of: ",", with: ".")).map { min($0, 100) }
+            let clean = Format.decimal(new)
+            guard clean == new else { text = clean; return }
+            let parsed = Double(clean).map { min($0, 100) }
             if parsed != value { value = parsed }
         }
     }

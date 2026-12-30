@@ -31,7 +31,7 @@ struct RackView: View {
                     .accessibilityLabel("술꽂이")
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                if !isEmpty { FilterBar(filter: $query.filter) }
+                if !isEmpty || query.filter != .all { FilterBar(filter: $query.filter) }
             }
             .frame(minHeight: 48)
             .padding(.horizontal, 20)
@@ -109,7 +109,7 @@ struct RackView: View {
             .gesture(PullUp(isEnabled: isCurrent && lifted == nil) { distance in
                 pull = min(distance, layout.lift)
             } onEnd: {
-                if pull > layout.lift * 0.4 { open(drink, layout) } else { withAnimation(.settle) { pull = 0 } }
+                if pull > layout.lift * 0.4 { open(drink, layout) } else { withAnimation(reduceMotion ? nil : .settle) { pull = 0 } }
             })
             .padding(.top, layout.cardTop)
             .opacity(arriving == drink.id || absent == drink.id ? 0 : 1)
@@ -172,7 +172,7 @@ struct RackView: View {
     }
 
     @ViewBuilder private var plate: some View {
-        if isEmpty {
+        if isEmpty, query.filter != .wish {
             Button("첫 병 찍기", action: onAdd)
                 .buttonStyle(PixelTextButtonStyle())
         } else if let selected {
@@ -260,10 +260,11 @@ private struct NamePlate: View {
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 26)
         .padding(.vertical, 16)
         .frame(maxWidth: .infinity)
         .paperPlate()
+        .accessibilityElement(children: .ignore)
         .accessibilityHidden(true)
     }
 }

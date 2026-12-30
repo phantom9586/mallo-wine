@@ -28,6 +28,9 @@ struct ShelfView: View {
                 ScrollView { content(height: geo.size.height) }
                     .scrollIndicators(.hidden)
                     .scrollDismissesKeyboard(.immediately)
+                    // 결과가 없어지면 스크롤해 둔 자리를 버리고 맨 위에서 다시 보여준다.
+                    .id(drinks.isEmpty)
+                    .overlay(alignment: .top) { if drinks.isEmpty { emptyNote } }
             }
         }
     }
@@ -39,7 +42,6 @@ struct ShelfView: View {
             }
         }
         .padding(.bottom, 24)
-        .overlay(alignment: .top) { if drinks.isEmpty { emptyNote } }
     }
 
     /// 빈 선반 앞에 붙은 안내. 찾던 이름으로 바로 새 술을 꽂을 수 있다.
@@ -118,7 +120,10 @@ private struct ShelfRow: View {
                     ForEach(Array(drinks.enumerated()), id: \.offset) { _, drink in
                         HStack(spacing: 4) {
                             if let mark = drink?.mark {
-                                if mark.isWish { PixelIcon(.smallHeart, dot: 4 / 3) }
+                                if mark.isWish {
+                                    PixelIcon(.smallHeart, dot: 4 / 3)
+                                    if let price = drink?.priceText { PriceTag(text: price) }
+                                }
                                 if mark.rating > 0 {
                                     PixelIcon(.smallStar, dot: 4 / 3)
                                     PixelNumber(Format.rating(mark.rating), dot: 4 / 3)
@@ -152,6 +157,23 @@ private struct ShelfRow: View {
     }
 }
 
+/// 선반 앞에 끼운 종이 가격표.
+private struct PriceTag: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.caption2.weight(.semibold).monospacedDigit())
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .foregroundStyle(Color.cellarDark)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background { PixelBox(step: 2).fill(Color.labelPaper) }
+    }
+}
+
 private struct ShelfBottle: View {
     static let dot: CGFloat = 2
     static let height = CGFloat(PixelBottle.height) * dot
@@ -163,17 +185,66 @@ private struct ShelfBottle: View {
 
     var body: some View {
         Button { onTap(frame) } label: {
-            PixelImage(image: PixelArt.bottle(drink), dot: Self.dot)
+            // 카드로 바뀌며 날아가는 자리는 사진이든 도트든 같은 크기다.
+            Color.clear
+                .frame(width: CGFloat(PixelBottle.width) * Self.dot, height: Self.height)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
-                .background {
-                    PixelImage(image: PixelArt.shadow(drink.style), dot: Self.dot).opacity(0.45).offset(x: 6)
-                }
+                .overlay(alignment: .bottom) { bottle }
                 .opacity(isOut ? 0 : 1)
                 .padding(.horizontal, 20)
                 .contentShape(.rect)
         }
         .buttonStyle(LiftButtonStyle())
         .accessibilityLabel(drink.spokenSummary)
+    }
+
+    /// 사진에서 오려 낸 병이 있으면 그것을, 없으면 도트 병을 세운다.
+    @ViewBuilder private var bottle: some View {
+        if let photo = BottlePhotos.image(of: drink) {
+            let picture = Image(uiImage: photo).resizable()
+            let size = photo.size.fitted(in: CGSize(width: 88, height: drink.style.kind == .wine ? 152 : 138))
+            picture
+                // 흐리게 하되 라벨은 알아보게 둔다.
+                .saturation(drink.isWish ? 0 : 1)
+                .brightness(drink.isWish ? 0.12 : 0)
+                .colorMultiply(drink.isWish ? Color(hex: 0xA9B4D6) : .white)
+                .frame(width: size.width, height: size.height)
+                // 짙은 병이 어두운 벽에 묻히지 않게 가장자리를 밝힌다.
+                .shadow(color: Color(hex: 0x9AA8CC).opacity(0.7), radius: 0.8)
+                .background {
+                    picture.renderingMode(.template).foregroundStyle(Color(hex: 0x0B0E17)).opacity(0.45).offset(x: 6)
+                }
+        } else {
+            PixelImage(image: PixelArt.bottle(drink), dot: Self.dot)
+                .background {
+                    PixelImage(image: PixelArt.shadow(drink.style), dot: Self.dot).opacity(0.45).offset(x: 6)
+                }
+        }
+    }
+}
+
+/// 풀어 둔 병 사진.
+private enum BottlePhotos {
+    private static let cache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.totalCostLimit = 20_000_000
+        return cache
+    }()
+
+    static func image(of drink: Drink) -> UIImage? {
+        guard let data = drink.cutout, !data.isEmpty else { return nil }
+        let key = "\(drink.id)-\(data.count)" as NSString
+        if let image = cache.object(forKey: key) { return image }
+        guard let image = UIImage(data: data) else { return nil }
+        cache.setObject(image, forKey: key, cost: image.bytes)
+        return image
+    }
+}
+
+private extension CGSize {
+    func fitted(in box: CGSize) -> CGSize {
+        let scale = min(box.width / width, box.height / height)
+        return CGSize(width: width * scale, height: height * scale)
     }
 }
 
