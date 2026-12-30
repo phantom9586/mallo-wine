@@ -1,82 +1,115 @@
+<div align="center">
+  <img src="icon.png" width="128" alt="Sulkkoji app icon">
+  <h1>Sulkkoji</h1>
+  <p><b>A pixel-art cellar for every wine and whisky you drink.</b></p>
+  <p>English | <a href="README.ko.md">한국어</a></p>
+  <p>
+    <img src="https://img.shields.io/badge/iPhone-iOS%2027%2B-1A1F2E?style=flat-square" alt="iPhone, iOS 27 or later">
+    <img src="https://img.shields.io/badge/Account-not%20needed-9A6238?style=flat-square" alt="No account needed">
+    <img src="https://img.shields.io/badge/Language-Korean-C2334D?style=flat-square" alt="App language: Korean">
+  </p>
+  <!-- App Store badge goes here once the listing is live. -->
+</div>
+
 <p align="center">
-  <img src="icon.png" width="128" alt="술꽂이 앱 아이콘">
+  <img src="docs/rack.png" width="24%" alt="Rack with a Veuve Clicquot card under a lamp">
+  <img src="docs/shelf.png" width="24%" alt="Shelf with real bottles cut out of photos next to pixel bottles">
+  <img src="docs/detail.png" width="24%" alt="Talisker 10 card with rating, price and tasting levels">
+  <img src="docs/search.png" width="24%" alt="Searching the built-in drink list for Talisker">
 </p>
 
-<h1 align="center">술꽂이</h1>
+Sulkkoji (술꽂이) turns the bottles you open into a collection. Take a photo, give it a rating, and the drink becomes a card in your rack and a bottle on your shelf.
 
-<p align="center">마신 와인과 위스키를 도트 카드로 꽂아두는 iOS 앱</p>
+## Features
+
+### Your photo becomes the bottle
+
+Photograph the whole bottle and Sulkkoji removes the background, straightens a tilted shot, and trims away the hand holding it. The real bottle then stands on your shelf. Drinks without a photo get a pixel bottle in the right shape for their type.
+
+### The label fills in the form
+
+Name, type, vintage, age, ABV and region are read from the label. You only correct what needs correcting.
+
+### Search over 300 drinks
+
+No bottle in front of you? Find it by Korean or English name. Anything that isn't in the list can be typed in by hand.
+
+### A wishlist with price tags
+
+<img src="docs/wish.png" width="200" align="right" alt="Wishlist card for Yamazaki 18 with a price">
+
+Save the bottles you want to try next. They wait on the shelf as faded bottles with a paper price tag.
+
+- Open a Dailyshot search for the bottle without leaving the app
+- Note the price you saw, and it shows on the shelf
+- Tap once when you finally drink it, and color fills the card from the bottom up
+
+### Every pour counts
+
+Drink the same bottle again and the date, rating and price are added to its history. The card gets fancier as the count goes up.
+
+<br clear="right">
 
 <p align="center">
-  <img src="docs/rack.png" width="24%" alt="꽂이 화면">
-  <img src="docs/shelf.png" width="24%" alt="선반 화면">
-  <img src="docs/detail.png" width="24%" alt="상세 화면">
-  <img src="docs/search.png" width="24%" alt="술 검색 화면">
-</p>
-
-## 주요 기능
-
-- **라벨 인식**: 라벨 촬영 시 이름, 종류, 빈티지, 숙성 연수, 도수, 지역 자동 입력
-- **술 검색**: 와인과 위스키 300여 종을 한글 또는 영어 이름으로 검색, 목록에 없는 술은 직접 입력
-- **꽂이**: 카드를 넘겨 보고, 누르거나 위로 당겨 상세 보기
-- **선반**: 전체 목록 보기, 이름·지역·향·메모 검색, 최근·별점·가격순 정렬
-- **재시음 기록**: 같은 술을 마실 때마다 날짜, 별점, 가격 누적
-- **마시고 싶은 술**: 흐린 카드로 보관, 처음 마시면 아래에서부터 색이 차오르는 효과
-
-<p align="center">
-  <img src="docs/fill.gif" width="32%" alt="흐린 카드에 색이 차오르는 효과">
+  <img src="docs/fill.gif" width="32%" alt="Color filling a faded wishlist card">
   &nbsp;&nbsp;
-  <img src="docs/prism.gif" width="32%" alt="무지개 테두리 카드의 홀로그램 효과">
+  <img src="docs/prism.gif" width="32%" alt="Holographic shine on a rainbow card">
 </p>
 
-## 카드 등급
-
-| 마신 횟수 | 테두리 | 효과 |
+| Times enjoyed | Frame | Effect |
 | --- | --- | --- |
-| 2~4번 | 구리 모서리 | 빛줄기 |
-| 5~9번 | 은 모서리 | 빛줄기, 반짝이 |
-| 10번 이상 | 무지개 | 빛줄기, 반짝이, 홀로그램 |
+| 2 to 4 | Copper corners | Light sweep |
+| 5 to 9 | Silver corners | Light sweep, sparkles |
+| 10 or more | Rainbow | Light sweep, sparkles, hologram |
 
-- 별점 5점: 금색 테두리 (10번 이상은 무지개 우선)
-- '동작 줄이기' 설정 시 움직이는 효과 제외, 테두리만 표시
+A five-star rating earns a gold frame. With Reduce Motion turned on, cards keep their frames and skip the moving effects.
 
-## 개인정보
+### Find it again in seconds
 
-- 서버와 계정 없음
-- 사진과 기록은 기기에만 저장
-- 라벨 인식과 술 검색 모두 기기 안에서 처리
+Filter by wine, whisky or wishlist. Search by name, region, aroma or your own notes. Sort by date, rating or price.
 
-## 실행 방법
+## Privacy
 
-요구 사항: Xcode 27, iOS 27 이상
+- No account, no ads, no tracking
+- Photos and tasting notes stay on your iPhone
+- Label reading, background removal and drink search all run on the device
+- The one time a drink name leaves the app is when you tap the Dailyshot button, which opens that search in a browser view
 
-1. `Sulkkoji.xcodeproj` 열기
-2. 시뮬레이터 선택 후 실행
-3. 실제 기기 설치 시 Signing & Capabilities에서 Team과 Bundle Identifier 변경
+## FAQ
 
-예시 데이터: Scheme 환경 변수에 `SEED_COUNT=9` 추가 (디버그 빌드 전용, 저장된 기록에 영향 없음)
+<details>
+<summary><b>Why is my bottle still a pixel bottle?</b></summary>
+<br>
+The photo has to show the whole bottle, including the top of the neck. Close-ups of the label still fill in the form, but there is no complete bottle to cut out.
+</details>
 
-## 기술 구성
+<details>
+<summary><b>Are prices filled in automatically?</b></summary>
+<br>
+No. Sulkkoji opens the search results on Dailyshot, a Korean liquor shopping service, and you enter the price you want to remember.
+</details>
 
-| 항목 | 내용 |
-| --- | --- |
-| UI | SwiftUI |
-| 저장 | SwiftData |
-| 라벨 인식 | Vision 글자 인식, 규칙 해석, 온디바이스 AI 보정(지원 기기) |
-| 그림 | Aseprite 원본(`Art/`), 카드와 병은 앱에서 합성 |
-| 외부 라이브러리 | 없음 |
+<details>
+<summary><b>Can I log a drink without a photo?</b></summary>
+<br>
+Yes. Search by name or type it in, and add a photo later if you like.
+</details>
 
-## 폴더 구조
+<details>
+<summary><b>What happens if I delete the app?</b></summary>
+<br>
+Your records are stored only on your iPhone, so deleting the app deletes them too.
+</details>
 
-```
-Sulkkoji/
-  Home/      꽂이, 화면 이동
-  Shelf/     선반, 정렬
-  Search/    술 목록, 검색
-  Detail/    상세 화면
-  Record/    카메라, 기록 입력, 재시음 기록
-  Label/     라벨 인식
-  Design/    도트 그림, 공통 버튼
-  Model/     데이터 모델
-```
+<details>
+<summary><b>Which devices and languages are supported?</b></summary>
+<br>
+iPhone with iOS 27 or later. The app is in Korean, and labels can be read in Korean, English, French, Italian, Spanish and German.
+</details>
 
-술 목록 수정: `Sulkkoji/Search/catalog.txt`에 `이름|영어 이름|지역|품종 또는 숙성 연수|다른 이름` 형식으로 한 줄씩 추가
+---
+
+<p align="center">
+  <sub>Please drink responsibly. Sulkkoji is not affiliated with Dailyshot or the brands shown.<br>
+  Bottle photos in the screenshots: <a href="docs/CREDITS.md">credits</a></sub>
+</p>
