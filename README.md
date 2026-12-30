@@ -36,24 +36,24 @@ No bottle in front of you? Find it by Korean or English name. Anything that isn'
 
 ### A wishlist with price tags
 
-<img src="docs/wish.png" width="200" align="right" alt="Wishlist card for Yamazaki 18 with a price">
-
 Save the bottles you want to try next. They wait on the shelf as faded bottles with a paper price tag.
 
 - Open a Dailyshot search for the bottle without leaving the app
 - Note the price you saw, and it shows on the shelf
 - Tap once when you finally drink it, and color fills the card from the bottom up
 
+<p align="center">
+  <img src="docs/wish.png" width="40%" alt="Shelf with faded wishlist bottles and their price tags">
+  &nbsp;&nbsp;
+  <img src="docs/fill.gif" width="40%" alt="Color filling a faded wishlist card">
+</p>
+
 ### Every pour counts
 
 Drink the same bottle again and the date, rating and price are added to its history. The card gets fancier as the count goes up.
 
-<br clear="right">
-
 <p align="center">
-  <img src="docs/fill.gif" width="32%" alt="Color filling a faded wishlist card">
-  &nbsp;&nbsp;
-  <img src="docs/prism.gif" width="32%" alt="Holographic shine on a rainbow card">
+  <img src="docs/prism.gif" width="40%" alt="Holographic shine on a rainbow card">
 </p>
 
 | Times enjoyed | Frame | Effect |

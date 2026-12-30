@@ -36,24 +36,24 @@
 
 ### 가격표가 붙는 찜 목록
 
-<img src="docs/wish.png" width="200" align="right" alt="가격이 적힌 야마자키 18년 찜 카드">
-
 마시고 싶은 술은 흐린 병과 종이 가격표로 선반에 보관.
 
 - 앱 안에서 바로 여는 데일리샷 가격 검색
 - 확인한 가격을 적으면 선반 가격표에 표시
 - 처음 마신 날, 아래에서부터 색이 차오르는 카드
 
+<p align="center">
+  <img src="docs/wish.png" width="40%" alt="흐린 찜 병과 가격표가 놓인 선반">
+  &nbsp;&nbsp;
+  <img src="docs/fill.gif" width="40%" alt="흐린 카드에 색이 차오르는 효과">
+</p>
+
 ### 마실수록 화려해지는 카드
 
 같은 술을 다시 마실 때마다 날짜, 별점, 가격 누적. 횟수에 따라 카드 테두리와 효과 변화.
 
-<br clear="right">
-
 <p align="center">
-  <img src="docs/fill.gif" width="32%" alt="흐린 카드에 색이 차오르는 효과">
-  &nbsp;&nbsp;
-  <img src="docs/prism.gif" width="32%" alt="무지개 테두리 카드의 홀로그램 효과">
+  <img src="docs/prism.gif" width="40%" alt="무지개 테두리 카드의 홀로그램 효과">
 </p>
 
 | 마신 횟수 | 테두리 | 효과 |
