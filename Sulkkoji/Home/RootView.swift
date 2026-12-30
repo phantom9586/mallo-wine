@@ -1,0 +1,136 @@
+import SwiftData
+import SwiftUI
+
+enum Tab { case rack, shelf }
+
+/// 꽂이, 추가, 선반. 뽑은 카드는 이 위에 겹쳐 연다.
+struct RootView: View {
+    @Query private var drinks: [Drink]
+    @State private var tab = Tab.rack
+    @State private var query = DrinkQuery()
+    @State private var isAdding = false
+    /// 가운데에 온 카드.
+    @State private var current: UUID?
+    /// 꽂이에서 들어 올린 카드.
+    @State private var lifted: UUID?
+    /// 새로 저장해서 위에서 내려올 카드.
+    @State private var arriving: UUID?
+    @State private var opened: OpenedCard?
+    /// 카드를 꺼내서 뒤 화면이 내려간 상태.
+    @State private var isSpread = false
+    /// 꺼낸 카드가 떠난 자리.
+    @State private var absent: UUID?
+
+    var body: some View {
+        ZStack {
+            PixelTile(image: PixelTile.wall, dot: 3).ignoresSafeArea()
+            VStack(spacing: 0) {
+                Group {
+                    switch tab {
+                    case .rack:
+                        RackView(drinks: query.kindOnly.apply(to: drinks), query: $query, current: $current, lifted: $lifted, arriving: $arriving,
+                                 absent: absent, isEmpty: drinks.isEmpty, onAdd: { isAdding = true }) { opened = OpenedCard(drink: $0, source: $1, from: .rack) }
+                    case .shelf:
+                        ShelfView(drinks: query.apply(to: drinks), query: $query, hidden: absent) { opened = OpenedCard(drink: $0, source: $1, from: .shelf) }
+                    }
+                }
+                .frame(maxHeight: .infinity)
+                NavigationBar(tab: $tab) { isAdding = true }
+            }
+            .ignoresSafeArea(.keyboard)
+            .visualEffect { [isSpread] content, proxy in content.offset(y: isSpread ? proxy.size.height + 80 : 0) }
+            .opacity(isSpread ? 0 : 1)
+            .accessibilityHidden(opened != nil)
+            if let opened {
+                CardDetail(card: opened, isSpread: $isSpread) { absent = opened.drink.id } onClose: {
+                    self.opened = nil
+                    absent = nil
+                    withAnimation(.settle) { lifted = nil }
+                }
+                .id(opened.drink.id)
+            }
+        }
+        .fullScreenCover(isPresented: $isAdding) {
+            AddFlow { drink in
+                if query.kind != drink.style.kind { query.kind = nil }
+                query.search = ""
+                tab = .rack
+                arriving = drink.id
+                current = drink.id
+            }
+        }
+    }
+}
+
+extension DrinkQuery {
+    /// 꽂이에는 검색을 걸지 않는다.
+    var kindOnly: DrinkQuery { DrinkQuery(kind: kind, sort: sort) }
+}
+
+private struct NavigationBar: View {
+    @Binding var tab: Tab
+    let onAdd: () -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            item("꽂이", .rack, .rack)
+            Button(action: onAdd) {
+                PixelIcon(.plus, dot: 2.4).frame(width: 72, height: 48)
+            }
+            .buttonStyle(PixelButtonStyle(isPrimary: true))
+            .accessibilityLabel("술 기록하기")
+            item("선반", .shelf, .shelf)
+        }
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .background {
+            Color.cellarDark
+                .overlay(alignment: .top) { Color.lifted.frame(height: 3) }
+                .ignoresSafeArea()
+        }
+        .sensoryFeedback(.selection, trigger: tab)
+    }
+
+    private func item(_ title: String, _ value: Tab, _ glyph: PixelGlyph) -> some View {
+        Button { tab = value } label: {
+            PixelIcon(glyph)
+                .foregroundStyle(tab == value ? Color.labelPaper : .mutedInk.opacity(0.7))
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .overlay(alignment: .bottom) {
+                    if tab == value { Color.woodLight.frame(width: 32, height: 4) }
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(tab == value ? .isSelected : [])
+    }
+}
+
+/// 전체, 와인, 위스키를 그림으로 고른다.
+struct KindFilter: View {
+    @Binding var kind: DrinkKind?
+
+    var body: some View {
+        HStack(spacing: 0) {
+            button("전체", nil, .allBottles)
+            button("와인", .wine, .wineGlass)
+            button("위스키", .whisky, .tumbler)
+        }
+        .pixelPanel(.cellarDark)
+        .sensoryFeedback(.selection, trigger: kind)
+    }
+
+    private func button(_ title: String, _ value: DrinkKind?, _ glyph: PixelGlyph) -> some View {
+        Button { kind = value } label: {
+            PixelIcon(glyph, dot: 5 / 3)
+                .foregroundStyle(kind == value ? Color.labelPaper : .mutedInk.opacity(0.7))
+                .frame(width: 44, height: 44)
+                .background { if kind == value { PixelBox().fill(Color.lifted) } }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(kind == value ? .isSelected : [])
+    }
+}

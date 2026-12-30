@@ -1,0 +1,256 @@
+import Foundation
+import SwiftData
+import Testing
+import UIKit
+@testable import Sulkkoji
+
+private func lines(_ items: (String, Double)...) -> [LabelLine] {
+    items.map { LabelLine(text: $0.0, height: $0.1) }
+}
+
+struct LabelTextParserTests {
+    @Test func wineLabel() {
+        let reading = LabelTextParser.parse(lines(("CASCINA OLMO", 0.06), ("BAROLO", 0.07), ("Denominazione di Origine Controllata", 0.02), ("2019", 0.04), ("Dal 1924", 0.02), ("14,5% vol  750 ml", 0.02)), currentYear: 2026)
+        #expect(reading == LabelReading(name: "Cascina Olmo Barolo", style: .red, vintage: 2019, grape: nil, region: "바롤로", age: nil, abv: 14.5))
+    }
+
+    @Test func whiskyLabel() {
+        let reading = LabelTextParser.parse(lines(("KILMORACH", 0.08), ("AGED 16 YEARS", 0.03), ("Islay Single Malt Scotch Whisky", 0.03), ("43% vol 70cl", 0.02)), currentYear: 2026)
+        #expect(reading == LabelReading(name: "Kilmorach", style: .singleMalt, vintage: nil, grape: nil, region: "아일라", age: 16, abv: 43))
+    }
+
+    @Test func foundingYearIsNotVintage() {
+        #expect(LabelTextParser.vintage(in: "Since 1998", currentYear: 2026) == nil)
+        #expect(LabelTextParser.vintage(in: "ESTABLISHED 1985\n2021", currentYear: 2026) == 2021)
+        #expect(LabelTextParser.vintage(in: "2099", currentYear: 2026) == nil)
+        #expect(LabelTextParser.vintage(in: "L20195531", currentYear: 2026) == nil)
+    }
+
+    @Test(arguments: [("12 Years Old", 12), ("18 YO", 18), ("숙성 21년", 21), ("aged for 10", 10)])
+    func ages(text: String, expected: Int) {
+        #expect(LabelTextParser.age(in: text) == expected)
+    }
+
+    @Test func yearIsNotAge() {
+        #expect(LabelTextParser.age(in: "2019년") == nil)
+    }
+
+    @Test func shortWordsNeedBoundaries() {
+        #expect(LabelTextParser.parse(lines(("Portrait Imported", 0.1))).style == nil)
+        #expect(LabelTextParser.parse(lines(("Côtes de Provence Rosé", 0.1))).style == .rose)
+    }
+
+    @Test func abvIsNotTheGrainShare() {
+        #expect(LabelTextParser.abv(in: "70% Corn, 20% Rye, 45% ALC/VOL") == 45)
+        #expect(LabelTextParser.abv(in: "50% Sherry Cask\nALC. 46,5%") == 46.5)
+        #expect(LabelTextParser.abv(in: "43%") == 43)
+    }
+
+    @Test func foreignFoundingYears() {
+        #expect(LabelTextParser.vintage(in: "Fondée en 1906", currentYear: 2026) == nil)
+        #expect(LabelTextParser.vintage(in: "Fondata nel 1920\n2018", currentYear: 2026) == 2018)
+        let label = lines(("Fondée en 1906", 0.1))
+        #expect(LabelTextParser.merge(ai: LabelReading(vintage: 1906), parsed: LabelTextParser.parse(label), lines: label).vintage == nil)
+    }
+
+    @Test func laterWordStillCounts() {
+        #expect(LabelTextParser.parse(lines(("Imported by Seoul", 0.1), ("Tawny Port", 0.1))).style == .dessert)
+    }
+
+    @Test func koreanTableWinsOverAI() {
+        let label = lines(("Barolo", 0.1))
+        let merged = LabelTextParser.merge(ai: LabelReading(name: "Barolo", region: "Barolo"), parsed: LabelTextParser.parse(label), lines: label)
+        #expect(merged.region == "바롤로")
+    }
+
+    @Test func hyphenatedNameIsJoined() {
+        #expect(LabelTextParser.parse(lines(("Château", 0.1), ("Belair-", 0.1), ("Monfort", 0.1))).name == "Château Belair-Monfort")
+    }
+
+    @Test func inventedNumbersAreDropped() {
+        let label = lines(("Kilmorach", 0.1), ("16", 0.05))
+        let merged = LabelTextParser.merge(ai: LabelReading(name: "Kilmorach 16", vintage: 2004, age: 16, abv: 43), parsed: LabelTextParser.parse(label), lines: label)
+        #expect(merged.age == 16)
+        #expect(merged.vintage == nil)
+        #expect(merged.abv == nil)
+    }
+}
+
+@MainActor
+struct RecordDraftTests {
+    @Test func labelDoesNotOverwriteWhatIWrote() {
+        let draft = RecordDraft()
+        draft.binding(\.name, .name).wrappedValue = "내가 쓴 이름"
+        draft.apply(LabelReading(name: "Label Name", style: .white, vintage: 2020))
+        #expect(draft.name == "내가 쓴 이름")
+        #expect(draft.vintage == 2020)
+        #expect(draft.fromLabel == [.style, .vintage])
+        draft.binding(\.vintage, .vintage).wrappedValue = 2021
+        #expect(draft.fromLabel == [.style])
+    }
+
+    @Test func roundTripAndHiddenValuesAreCleared() {
+        let draft = RecordDraft()
+        draft.name = "  바롤로 "
+        draft.tastes = [.tannin: 4, .body: 3]
+        draft.aromas = ["체리", "바닐라"]
+        draft.vintage = 2019
+        let drink = Drink()
+        draft.write(to: drink)
+        #expect(drink.name == "바롤로")
+        #expect(drink.tastes == ["tannin": 4, "body": 3])
+        #expect(drink.aromas == ["체리", "바닐라"])
+
+        let edit = RecordDraft(drink)
+        edit.style = .bourbon
+        edit.write(to: drink)
+        #expect(drink.vintage == nil)
+        #expect(drink.tastes == ["body": 3])
+        #expect(drink.aromas == ["바닐라"])
+    }
+
+    private func jpeg(_ color: UIColor) -> Data {
+        let size = CGSize(width: 60, height: 80)
+        return UIGraphicsImageRenderer(size: size).jpegData(withCompressionQuality: 1) { color.setFill(); $0.fill(CGRect(origin: .zero, size: size)) }
+    }
+
+    @Test func cannotSaveUntilPhotoIsReady() async {
+        let draft = RecordDraft()
+        draft.name = "바롤로"
+        let data = jpeg(.red)
+        let task = draft.loadPhoto { data }
+        #expect(!draft.canSave)
+        await task.value
+        #expect(draft.canSave)
+        #expect(draft.photo != nil)
+    }
+
+    @Test func removedPhotoDoesNotComeBack() async {
+        let draft = RecordDraft()
+        let data = jpeg(.red)
+        let task = draft.loadPhoto { try? await Task.sleep(for: .milliseconds(50)); return data }
+        draft.removePhoto()
+        await task.value
+        #expect(draft.photo == nil)
+        #expect(!draft.isLoadingPhoto)
+    }
+
+    @Test func lateOldPhotoDoesNotReplaceTheNewOne() async {
+        let draft = RecordDraft()
+        let old = jpeg(.red), new = jpeg(.blue)
+        let slow = draft.loadPhoto { try? await Task.sleep(for: .milliseconds(300)); return old }
+        let fast = draft.loadPhoto { new }
+        await fast.value
+        let kept = draft.photo
+        await slow.value
+        #expect(kept != nil && draft.photo == kept)
+    }
+
+    @Test func brokenPhotoIsReported() async {
+        let draft = RecordDraft()
+        await draft.loadPhoto { Data() }.value
+        #expect(draft.photoFailed && draft.photo == nil && !draft.isLoadingPhoto)
+    }
+
+    @Test func nameIsRequired() {
+        let draft = RecordDraft()
+        draft.name = "  "
+        #expect(!draft.canSave)
+    }
+}
+
+@MainActor
+struct DrinkQueryTests {
+    private func drink(_ name: String, _ style: DrinkStyle, rating: Double, price: Int?, daysAgo: Double, region: String = "") -> Drink {
+        let d = Drink()
+        d.name = name; d.style = style; d.rating = rating; d.price = price; d.region = region
+        d.drankAt = Date(timeIntervalSinceReferenceDate: 800_000_000 - daysAgo * 86400)
+        return d
+    }
+
+    private var all: [Drink] {
+        [drink("바롤로", .red, rating: 4.5, price: 89000, daysAgo: 3, region: "피에몬테"),
+         drink("Château X", .white, rating: 3, price: nil, daysAgo: 1),
+         drink("라가불린", .singleMalt, rating: 5, price: 20000, daysAgo: 2, region: "아일라")]
+    }
+
+    @Test func sorting() {
+        #expect(DrinkQuery().apply(to: all).map(\.name) == ["Château X", "라가불린", "바롤로"])
+        #expect(DrinkQuery(sort: .rating).apply(to: all).map(\.name) == ["라가불린", "바롤로", "Château X"])
+        #expect(DrinkQuery(sort: .price).apply(to: all).map(\.name) == ["바롤로", "라가불린", "Château X"])
+    }
+
+    @Test func filterAndSearch() {
+        #expect(DrinkQuery(kind: .whisky).apply(to: all).map(\.name) == ["라가불린"])
+        #expect(DrinkQuery(search: "chateau").apply(to: all).map(\.name) == ["Château X"])
+        #expect(DrinkQuery(search: "레드 피에몬테").apply(to: all).map(\.name) == ["바롤로"])
+        #expect(DrinkQuery(kind: .wine, search: "아일라").apply(to: all).isEmpty)
+    }
+}
+
+struct FormatAndMathTests {
+    @Test func prices() {
+        #expect(Format.price(89000, unit: .bottle) == "89,000원")
+        #expect(Format.price(18000, unit: .glass) == "한 잔 18,000원")
+        #expect(Format.digits("1,234원", max: 9) == 1234)
+        #expect(Format.digits("", max: 9) == nil)
+    }
+
+    @Test func stars() {
+        #expect(StarMath.rating(at: 2, size: 40, spacing: 10) == 0)
+        #expect(StarMath.rating(at: 15, size: 40, spacing: 10) == 0.5)
+        #expect(StarMath.rating(at: 35, size: 40, spacing: 10) == 1)
+        #expect(StarMath.rating(at: 500, size: 40, spacing: 10) == 5)
+        #expect(StarMath.fillWidth(rating: 2.5, size: 40, spacing: 10) == 120)
+        #expect(StarMath.fillWidth(rating: 5, size: 40, spacing: 10) == 250)
+    }
+
+    @Test func shelfRowsFillTheScreen() {
+        #expect(Shelves.rows(count: 4, columns: 3, atLeast: 1) == [[0, 1, 2], [3, 4, 5]])
+        #expect(Shelves.rows(count: 0, columns: 3, atLeast: 2).count == 2)
+        #expect(Shelves.rows(count: 3, columns: 3, atLeast: 1).count == 1)
+    }
+}
+
+struct PixelTests {
+    @Test func everyStyleHasABottleWithALabel() {
+        for style in DrinkStyle.allCases {
+            let area = PixelBottle.labelArea(style)
+            #expect(area.width >= 14 && area.height >= 14, "\(style)")
+            let bottle = PixelBottle.canvas(style: style, name: "바롤로")
+            #expect(bottle[PixelBottle.width / 2, PixelBottle.height - 3] != nil, "\(style)")
+        }
+    }
+
+    @Test func sameNameAlwaysGetsTheSameLabel() {
+        let a = PixelBottle.canvas(style: .red, name: "바롤로"), b = PixelBottle.canvas(style: .red, name: "바롤로")
+        #expect(a.cells == b.cells)
+        let others = ["샤블리", "라가불린", "토카이", "카바"].map { PixelBottle.canvas(style: .red, name: $0).cells }
+        #expect(others.contains { $0 != a.cells })
+    }
+
+    @Test func photoColorsReachTheLabel() throws {
+        let size = CGSize(width: 300, height: 400)
+        let blue = UIGraphicsImageRenderer(size: size).jpegData(withCompressionQuality: 1) { UIColor.blue.setFill(); $0.fill(CGRect(origin: .zero, size: size)) }
+        let label = try #require(PixelBottle.label(from: blue, style: .red))
+        let area = PixelBottle.labelArea(.red)
+        #expect(label.count == area.width * area.height)
+        #expect(label.allSatisfy { $0.b > $0.r && $0.b > $0.g })
+        #expect(PixelBottle.label(from: Data(), style: .red) == nil)
+    }
+
+    @Test func fiveStarsGetTheGoldFrame() {
+        func edge(_ rating: Double) -> RGB? { PixelCard.canvas(style: .red, name: "a", label: nil, rating: rating)[2, 60] }
+        #expect(edge(5) != edge(4.5))
+        #expect(edge(4.5) == edge(0))
+    }
+
+    @Test func rackFitsEveryPhone() {
+        for size in [CGSize(width: 375, height: 560), CGSize(width: 390, height: 640), CGSize(width: 440, height: 760)] {
+            let layout = RackLayout(size: size)
+            #expect((layout.dot * 3).rounded() == layout.dot * 3)
+            #expect(layout.cardWidth < size.width)
+            #expect(layout.cardTop + layout.cardHeight <= layout.rackTop + layout.sunk + 0.5)
+        }
+    }
+}
