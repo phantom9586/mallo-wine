@@ -31,6 +31,8 @@ struct CameraView: View {
         .onDisappear { camera.stop() }
         .onChange(of: pickedItem) { _, item in
             guard let item else { return }
+            // 비워 둬야 못 불러온 사진을 다시 고를 수 있다.
+            pickedItem = nil
             Task {
                 if let data = try? await item.loadTransferable(type: Data.self) { await onPhoto(data) }
             }

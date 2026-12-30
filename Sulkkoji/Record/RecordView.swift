@@ -4,6 +4,8 @@ import SwiftUI
 
 /// ＋를 눌렀을 때: 카메라, 이어서 기록.
 struct AddFlow: View {
+    /// 마시고 싶은 술만 보던 중이면 그쪽으로 시작한다.
+    let startsAsWish: Bool
     let onSaved: (Drink) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -16,11 +18,11 @@ struct AddFlow: View {
             CameraView(
                 onPhoto: { data in
                     guard draft == nil else { return }
-                    let new = RecordDraft()
+                    let new = RecordDraft(isWish: startsAsWish)
                     new.loadPhoto { data }
                     draft = new
                 },
-                onSkip: { draft = RecordDraft() },
+                onSkip: { draft = RecordDraft(isWish: startsAsWish) },
                 onClose: { dismiss() }
             )
         }
@@ -51,12 +53,22 @@ struct RecordView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 32) {
                     stage
+                    if draft.sipCount == 1 { wishOrDrunk }
                     nameAndStyle
-                    StarInput(rating: $draft.rating, color: draft.style.color)
+                    if !draft.isWish {
+                        VStack(alignment: .leading, spacing: 16) {
+                            if draft.sipCount > 1 {
+                                Text("마지막으로 마신 날의 별점과 가격이에요").font(.subheadline).foregroundStyle(Color.fadedInk)
+                            }
+                            StarInput(rating: $draft.rating, color: draft.style.color)
+                        }
+                    }
                     VStack(spacing: 8) {
-                        price
+                        PriceField(price: $draft.price, unit: $draft.priceUnit, focus: $focus)
                         note
-                        date
+                        if !draft.isWish {
+                            DrankAtField(title: draft.sipCount > 1 ? "마지막으로 마신 날" : "마신 날", date: $draft.drankAt, color: draft.style.color)
+                        }
                     }
                     tasting
                 }
@@ -188,6 +200,19 @@ struct RecordView: View {
 
     // MARK: 이름과 종류
 
+    /// 여러 번 마신 술은 되돌릴 일이 없어서 안 보여준다.
+    private var wishOrDrunk: some View {
+        PixelSegments(options: [(false, "마셨어요"), (true, "마시고 싶어요")], selection: Binding {
+            draft.isWish
+        } set: { isWish in
+            guard isWish != draft.isWish else { return }
+            withAnimation(.settle) { draft.isWish = isWish }
+            // 바꾸면 오늘 마신 것, 오늘 담은 것으로 시작한다.
+            if let editing { draft.drankAt = isWish == editing.isWish ? editing.drankAt : .now }
+            changed = true
+        })
+    }
+
     private var nameAndStyle: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
@@ -245,31 +270,7 @@ struct RecordView: View {
         }
     }
 
-    // MARK: 가격, 메모, 날짜
-
-    private var price: some View {
-        HStack(spacing: 4) {
-            TextField("가격", text: Binding {
-                draft.price.map(Format.won) ?? ""
-            } set: {
-                draft.price = Format.digits($0, max: 9)
-            }, prompt: Text("가격").foregroundStyle(Color.mutedInk))
-                .font(.title2.weight(.semibold).monospacedDigit())
-                .keyboardType(.numberPad)
-                .focused($focus, equals: .price)
-                .fixedSize()
-            if draft.price != nil {
-                Text("원").font(.title3).foregroundStyle(Color.fadedInk)
-            }
-            Spacer(minLength: 16)
-            PixelSegments(options: PriceUnit.allCases.map { ($0, $0.title) }, selection: $draft.priceUnit)
-                .frame(width: 104)
-                .padding(.vertical, -10)
-        }
-        .foregroundStyle(Color.labelPaper)
-        .fieldSurface()
-        .onTapGesture { focus = .price }
-    }
+    // MARK: 메모
 
     private var note: some View {
         TextField("메모", text: $draft.note, prompt: Text("한 줄 메모").foregroundStyle(Color.mutedInk), axis: .vertical)
@@ -280,17 +281,6 @@ struct RecordView: View {
             .onTapGesture { focus = .note }
     }
 
-    private var date: some View {
-        DatePicker("마신 날", selection: $draft.drankAt, in: ...Date.now, displayedComponents: .date)
-            .foregroundStyle(Color.labelPaper)
-            .environment(\.locale, Locale(identifier: "ko_KR"))
-            .tint(draft.style.color)
-            .padding(.leading, 16)
-            .padding(.trailing, 8)
-            .padding(.vertical, 8)
-            .pixelPanel()
-    }
-
     // MARK: 맛
 
     private var tasting: some View {
@@ -299,7 +289,7 @@ struct RecordView: View {
                 withAnimation(.settle) { showsTasting.toggle() }
             } label: {
                 HStack {
-                    Text("맛 자세히").font(.headline)
+                    Text(draft.isWish ? "자세히" : "맛 자세히").font(.headline)
                     Spacer()
                     PixelIcon(.chevron, dot: 4 / 3)
                         .foregroundStyle(Color.fadedInk)
@@ -318,6 +308,8 @@ struct RecordView: View {
     }
 
     private func save() {
+        // 화면이 닫히는 동안 한 번 더 눌러도 두 번 저장하지 않는다.
+        guard savedCount == 0 else { return }
         let drink = editing ?? Drink()
         draft.write(to: drink)
         if editing == nil { context.insert(drink) }

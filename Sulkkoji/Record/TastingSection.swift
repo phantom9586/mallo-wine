@@ -7,29 +7,31 @@ struct TastingSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 32) {
             facts
-            VStack(spacing: 8) {
-                ForEach(draft.style.tasteAxes) { axis in
-                    LevelBar(axis: axis, level: draft.tastes[axis] ?? 0, color: draft.style.color) { draft.tastes[axis] = $0 }
+            if !draft.isWish {
+                VStack(spacing: 8) {
+                    ForEach(draft.style.tasteAxes) { axis in
+                        LevelBar(axis: axis, level: draft.tastes[axis] ?? 0, color: draft.style.color) { draft.tastes[axis] = $0 }
+                    }
                 }
+                aromas
             }
-            aromas
         }
     }
 
     private var facts: some View {
         VStack(spacing: 0) {
             if draft.style.kind == .wine {
-                row("빈티지", .vintage) { number(\.vintage, .vintage, "2019", max: 4, focus: .vintage) }
+                row("빈티지", .vintage) { number("빈티지", \.vintage, .vintage, "2019", max: 4, focus: .vintage) }
                 Divider()
-                row("품종", .grape) { text(\.grape, .grape, "네비올로", focus: .grape) }
+                row("품종", .grape) { text("품종", \.grape, .grape, "네비올로", focus: .grape) }
                 Divider()
-                row("지역", .region) { text(\.region, .region, "피에몬테", focus: .region) }
+                row("지역", .region) { text("지역", \.region, .region, "피에몬테", focus: .region) }
             } else {
-                row("숙성 연수", .age) { number(\.age, .age, "12", max: 2, focus: .age, suffix: "년") }
+                row("숙성 연수", .age) { number("숙성 연수", \.age, .age, "12", max: 2, focus: .age, suffix: "년") }
                 Divider()
                 row("도수", .abv) { ABVField(value: draft.binding(\.abv, .abv), focus: focus) }
                 Divider()
-                row("지역", .region) { text(\.region, .region, "아일라", focus: .region) }
+                row("지역", .region) { text("지역", \.region, .region, "아일라", focus: .region) }
             }
         }
         .padding(.horizontal, 16)
@@ -58,16 +60,16 @@ struct TastingSection: View {
         Text(text).foregroundStyle(Color.mutedInk)
     }
 
-    private func text(_ keyPath: ReferenceWritableKeyPath<RecordDraft, String>, _ field: RecordDraft.Field, _ example: String, focus target: RecordView.Focus) -> some View {
-        TextField(example, text: draft.binding(keyPath, field), prompt: placeholder(example))
+    private func text(_ title: String, _ keyPath: ReferenceWritableKeyPath<RecordDraft, String>, _ field: RecordDraft.Field, _ example: String, focus target: RecordView.Focus) -> some View {
+        TextField(title, text: draft.binding(keyPath, field), prompt: placeholder(example))
             .focused(focus, equals: target)
             .submitLabel(.done)
     }
 
-    private func number(_ keyPath: ReferenceWritableKeyPath<RecordDraft, Int?>, _ field: RecordDraft.Field, _ example: String, max: Int, focus target: RecordView.Focus, suffix: String = "") -> some View {
+    private func number(_ title: String, _ keyPath: ReferenceWritableKeyPath<RecordDraft, Int?>, _ field: RecordDraft.Field, _ example: String, max: Int, focus target: RecordView.Focus, suffix: String = "") -> some View {
         let value = draft.binding(keyPath, field)
         return HStack(spacing: 2) {
-            TextField(example, text: Binding {
+            TextField(title, text: Binding {
                 value.wrappedValue.map(String.init) ?? ""
             } set: {
                 value.wrappedValue = Format.digits($0, max: max)
@@ -108,7 +110,7 @@ private struct ABVField: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            TextField("43", text: $text, prompt: Text("43").foregroundStyle(Color.mutedInk))
+            TextField("도수", text: $text, prompt: Text("43").foregroundStyle(Color.mutedInk))
                 .keyboardType(.decimalPad)
                 .monospacedDigit()
                 .focused(focus, equals: .abv)

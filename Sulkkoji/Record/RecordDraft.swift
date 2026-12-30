@@ -12,6 +12,9 @@ final class RecordDraft {
     var priceUnit = PriceUnit.bottle
     var note = ""
     var drankAt = Date.now
+    var isWish = false
+    /// 고치는 술을 지금까지 마신 횟수.
+    let sipCount: Int
     var vintage: Int?
     var grape = ""
     var region = ""
@@ -39,9 +42,14 @@ final class RecordDraft {
 
     private var readingCount = 0
 
-    init() {}
+    init(isWish: Bool = false) {
+        self.isWish = isWish
+        sipCount = 1
+    }
 
     init(_ drink: Drink) {
+        sipCount = max(drink.sips.count, 1)
+        isWish = drink.isWish
         name = drink.name
         style = drink.style
         rating = drink.rating
@@ -163,7 +171,9 @@ final class RecordDraft {
         let known = Set(style.aromaGroups.flatMap(\.aromas))
         drink.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         drink.style = style
-        drink.rating = rating
+        let isMoved = drink.drankAt != drankAt
+        drink.isWish = isWish
+        drink.rating = isWish ? 0 : rating
         drink.price = price
         drink.priceUnit = priceUnit
         drink.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -174,10 +184,12 @@ final class RecordDraft {
         drink.grape = isWine ? grape.trimmingCharacters(in: .whitespacesAndNewlines) : ""
         drink.age = isWine ? nil : age
         drink.abv = isWine ? nil : abv
-        drink.tastes = Dictionary(uniqueKeysWithValues: tastes.filter { axes.contains($0.key) && $0.value > 0 }.map { ($0.key.rawValue, $0.value) })
-        drink.aromas = style.aromaGroups.flatMap(\.aromas).filter { aromas.contains($0) && known.contains($0) }
+        drink.tastes = Dictionary(uniqueKeysWithValues: tastes.filter { !isWish && axes.contains($0.key) && $0.value > 0 }.map { ($0.key.rawValue, $0.value) })
+        drink.aromas = style.aromaGroups.flatMap(\.aromas).filter { !isWish && aromas.contains($0) && known.contains($0) }
         drink.photo = photo
         drink.thumbnail = thumbnail
         drink.photoAspect = photoAspect
+        // 날짜를 지난 기록보다 앞으로 고쳤으면 순서를 다시 잡는다.
+        if !isWish, isMoved { drink.sips = drink.sips }
     }
 }

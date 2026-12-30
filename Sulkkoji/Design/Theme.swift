@@ -102,6 +102,8 @@ struct PixelSegments<Value: Hashable>: View {
                     Text(option.title)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(isOn ? Color.labelPaper : .mutedInk)
+                        .multilineTextAlignment(.center)
+                        .padding(.vertical, 6)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background { if isOn { PixelBox().fill(Color.lifted) } }
                         .contentShape(.rect)

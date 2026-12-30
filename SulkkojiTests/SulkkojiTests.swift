@@ -160,6 +160,81 @@ struct RecordDraftTests {
 }
 
 @MainActor
+struct SipTests {
+    private func day(_ n: Double) -> Date { Date(timeIntervalSinceReferenceDate: 800_000_000 + n * 86400) }
+
+    @Test func newestSipIsOnTheCard() {
+        let drink = Drink()
+        (drink.drankAt, drink.rating, drink.price) = (day(0), 3, 50000)
+        #expect(drink.sips.count == 1)
+        drink.sips.insert(Sip(date: day(10), rating: 4.5, price: 48000), at: 0)
+        drink.sips.insert(Sip(date: day(5), rating: 2, price: 9000, unit: .glass), at: 0)
+        #expect(drink.sips.map(\.rating) == [4.5, 2, 3])
+        #expect(drink.rating == 4.5 && drink.price == 48000 && drink.drankAt == day(10))
+        #expect(drink.sips[1].unit == .glass)
+
+        drink.sips.remove(at: 0)
+        #expect(drink.rating == 2 && drink.priceUnit == .glass)
+        drink.sips.remove(at: 0)
+        #expect(drink.sips == [Sip(date: day(0), rating: 3, price: 50000)] && drink.pastData == nil)
+        drink.sips.remove(at: 0)
+        #expect(drink.sips.count == 1)
+    }
+
+    @Test func wishBecomesADrinkWithTheFirstSip() {
+        let drink = Drink()
+        drink.isWish = true
+        #expect(drink.sips.isEmpty)
+        drink.sips.insert(Sip(date: day(1), rating: 4), at: 0)
+        #expect(!drink.isWish && drink.sips.count == 1 && drink.rating == 4)
+    }
+
+    @Test func wishKeepsNoRatingOrTaste() {
+        let draft = RecordDraft(isWish: true)
+        draft.name = "바롤로"
+        draft.rating = 4
+        draft.price = 89000
+        draft.tastes = [.body: 3]
+        draft.aromas = ["체리"]
+        let drink = Drink()
+        draft.write(to: drink)
+        #expect(drink.isWish && drink.rating == 0 && drink.tastes.isEmpty && drink.aromas.isEmpty)
+        #expect(drink.price == 89000)
+    }
+
+    @Test func editingKeepsPastSipsAndTheirOrder() {
+        let drink = Drink()
+        drink.name = "바롤로"
+        drink.sips = [Sip(date: day(10), rating: 4), Sip(date: day(5), rating: 3)]
+        let draft = RecordDraft(drink)
+        #expect(draft.sipCount == 2)
+        draft.drankAt = day(1)
+        draft.write(to: drink)
+        #expect(drink.sips.map(\.rating) == [3, 4])
+    }
+
+    @Test func editingANoteLeavesPastSipsUntouched() {
+        let drink = Drink()
+        drink.name = "바롤로"
+        drink.pastData = Data("읽을 수 없는 값".utf8)
+        let draft = RecordDraft(drink)
+        draft.note = "메모"
+        draft.write(to: drink)
+        #expect(drink.note == "메모" && drink.pastData == Data("읽을 수 없는 값".utf8))
+    }
+
+    @Test func survivesSaving() throws {
+        let container = try ModelContainer(for: Drink.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let drink = Drink()
+        drink.sips = [Sip(date: day(10), rating: 4), Sip(date: day(5), rating: 3, price: 100)]
+        container.mainContext.insert(drink)
+        try container.mainContext.save()
+        let saved = try #require(try ModelContext(container).fetch(FetchDescriptor<Drink>()).first)
+        #expect(saved.sips == drink.sips)
+    }
+}
+
+@MainActor
 struct DrinkQueryTests {
     private func drink(_ name: String, _ style: DrinkStyle, rating: Double, price: Int?, daysAgo: Double, region: String = "") -> Drink {
         let d = Drink()
@@ -181,10 +256,19 @@ struct DrinkQueryTests {
     }
 
     @Test func filterAndSearch() {
-        #expect(DrinkQuery(kind: .whisky).apply(to: all).map(\.name) == ["라가불린"])
+        #expect(DrinkQuery(filter: .whisky).apply(to: all).map(\.name) == ["라가불린"])
         #expect(DrinkQuery(search: "chateau").apply(to: all).map(\.name) == ["Château X"])
         #expect(DrinkQuery(search: "레드 피에몬테").apply(to: all).map(\.name) == ["바롤로"])
-        #expect(DrinkQuery(kind: .wine, search: "아일라").apply(to: all).isEmpty)
+        #expect(DrinkQuery(filter: .wine, search: "아일라").apply(to: all).isEmpty)
+    }
+
+    @Test func wishes() {
+        let drinks = all
+        drinks[1].isWish = true
+        #expect(DrinkQuery(filter: .wish).apply(to: drinks).map(\.name) == ["Château X"])
+        #expect(DrinkQuery(filter: .wine).apply(to: drinks).count == 2)
+        // 꺼내 놓은 술은 조건에서 벗어나도 남는다.
+        #expect(DrinkQuery(filter: .wish).apply(to: drinks, keeping: drinks[0].id).count == 2)
     }
 }
 
@@ -240,9 +324,27 @@ struct PixelTests {
     }
 
     @Test func fiveStarsGetTheGoldFrame() {
-        func edge(_ rating: Double) -> RGB? { PixelCard.canvas(style: .red, name: "a", label: nil, rating: rating)[2, 60] }
+        func edge(_ rating: Double) -> RGB? { PixelCard.canvas(style: .red, name: "a", label: nil, mark: CardMark(rating: rating))[2, 60] }
         #expect(edge(5) != edge(4.5))
         #expect(edge(4.5) == edge(0))
+    }
+
+    @Test(arguments: [(1, CardPolish.plain), (2, .copper), (4, .copper), (5, .silver), (9, .silver), (10, .prism), (120, .prism)])
+    func cardsGetFancier(count: Int, polish: CardPolish) {
+        #expect(CardMark(count: count).polish == polish)
+    }
+
+    @Test func everyPolishLooksDifferent() {
+        let borders = [1, 2, 5, 10].map { PixelCard.border(CardMark(rating: 4, count: $0)) }
+        #expect(Set(borders.map { $0[3, 108] }).count == 4)
+        // 모서리에서 먼 테두리는 무지개만 바꾼다.
+        #expect(borders[0][2, 60] == borders[2][2, 60] && borders[0][2, 60] != borders[3][2, 60])
+    }
+
+    @Test func longestTagStaysInsideTheCard() {
+        let border = PixelCard.border(CardMark(rating: 4.5, count: 999)), plain = PixelCard.border(CardMark())
+        #expect((5..<17).allSatisfy { border[PixelCard.width - 2, $0] != nil })
+        #expect(plain[40, 60] == nil && border[40, 60] == nil)
     }
 
     @Test func rackFitsEveryPhone() {

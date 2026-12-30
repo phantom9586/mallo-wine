@@ -1,10 +1,20 @@
 import Foundation
 import SwiftData
 
-nonisolated enum PriceUnit: String, CaseIterable, Identifiable, Sendable {
+nonisolated enum PriceUnit: String, Codable, CaseIterable, Identifiable, Sendable {
     case bottle, glass
     var id: Self { self }
     var title: String { self == .bottle ? "병" : "잔" }
+}
+
+/// 한 번 마신 기록.
+nonisolated struct Sip: Codable, Equatable, Sendable {
+    var date = Date.now
+    var rating = 0.0
+    var price: Int?
+    var unit = PriceUnit.bottle
+
+    var priceText: String? { price.map { Format.price($0, unit: unit) } }
 }
 
 @Model
@@ -19,6 +29,10 @@ final class Drink {
     var note = ""
     var drankAt = Date.now
     var createdAt = Date.now
+    /// 아직 안 마신, 마시고 싶은 술.
+    var isWish = false
+    /// 지난번까지 마신 기록([Sip]). 가장 최근 것은 위의 rating, price, drankAt에 있다.
+    var pastData: Data?
 
     var vintage: Int?
     var grape = ""
@@ -48,6 +62,22 @@ final class Drink {
     }
 
     var priceText: String? { price.map { Format.price($0, unit: priceUnit) } }
+
+    /// 마신 기록 전부. 최근 것부터 놓인다. 하나라도 넣으면 마신 술이 된다.
+    var sips: [Sip] {
+        get {
+            guard !isWish else { return [] }
+            let past = pastData.flatMap { try? JSONDecoder().decode([Sip].self, from: $0) } ?? []
+            return [Sip(date: drankAt, rating: rating, price: price, unit: priceUnit)] + past
+        }
+        set {
+            let sorted = newValue.sorted { $0.date > $1.date }
+            guard let latest = sorted.first else { return }
+            isWish = false
+            (drankAt, rating, price, priceUnit) = (latest.date, latest.rating, latest.price, latest.unit)
+            pastData = sorted.count > 1 ? try? JSONEncoder().encode(Array(sorted.dropFirst())) : nil
+        }
+    }
 }
 
 nonisolated enum Format {
@@ -88,17 +118,49 @@ nonisolated enum DrinkSort: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+nonisolated enum DrinkFilter: CaseIterable, Identifiable, Sendable {
+    case all, wine, whisky, wish
+    var id: Self { self }
+    var title: String {
+        switch self {
+        case .all: "전체"
+        case .wine: "와인"
+        case .whisky: "위스키"
+        case .wish: "마시고 싶은 술"
+        }
+    }
+
+    var emptyText: String {
+        switch self {
+        case .all: "아직 술이 없어요"
+        case .wine: "아직 와인이 없어요"
+        case .whisky: "아직 위스키가 없어요"
+        case .wish: "마시고 싶은 술을 꽂아 두세요"
+        }
+    }
+}
+
 struct DrinkQuery: Equatable {
-    var kind: DrinkKind?
+    var filter = DrinkFilter.all
     var sort = DrinkSort.recent
     var search = ""
 
-    func apply(to drinks: [Drink]) -> [Drink] {
+    func includes(_ drink: Drink) -> Bool {
+        switch filter {
+        case .all: true
+        case .wine: drink.style.kind == .wine
+        case .whisky: drink.style.kind == .whisky
+        case .wish: drink.isWish
+        }
+    }
+
+    /// keeping은 조건에 안 맞아도 남겨 둘 술.
+    func apply(to drinks: [Drink], keeping kept: UUID? = nil) -> [Drink] {
         let words = search.split(separator: " ").map(String.init)
         return drinks
             .filter { drink in
-                (kind == nil || drink.style.kind == kind)
-                    && words.allSatisfy { word in Self.haystack(drink).localizedStandardContains(word) }
+                drink.id == kept
+                    || includes(drink) && words.allSatisfy { word in Self.haystack(drink).localizedStandardContains(word) }
             }
             .sorted { a, b in
                 switch sort {

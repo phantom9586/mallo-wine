@@ -6,26 +6,36 @@
 	objectVersion = 77;
 	objects = {
 
-		CC0000000000000000000001 = {
+/* Begin PBXContainerItemProxy section */
+		CC0000000000000000000001 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = EE0000000000000000000001 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = DD0000000000000000000001;
 			remoteInfo = Sulkkoji;
 		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
 		BB0000000000000000000001 /* Sulkkoji.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sulkkoji.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB0000000000000000000002 /* SulkkojiTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SulkkojiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		E00000000000000000000001 = {
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		E00000000000000000000001 /* Exceptions for "Sulkkoji" folder in "Sulkkoji" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
 			target = DD0000000000000000000001 /* Sulkkoji */;
 		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
 		F50000000000000000000001 /* Sulkkoji */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				E00000000000000000000001,
+				E00000000000000000000001 /* Exceptions for "Sulkkoji" folder in "Sulkkoji" target */,
 			);
 			path = Sulkkoji;
 			sourceTree = "<group>";
@@ -35,6 +45,9 @@
 			path = SulkkojiTests;
 			sourceTree = "<group>";
 		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
 		FB0000000000000000000001 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -49,6 +62,9 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
 		A00000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
@@ -67,9 +83,12 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
 		DD0000000000000000000001 /* Sulkkoji */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = CL0000000000000000000002;
+			buildConfigurationList = CL0000000000000000000002 /* Build configuration list for PBXNativeTarget "Sulkkoji" */;
 			buildPhases = (
 				AB0000000000000000000001 /* Sources */,
 				FB0000000000000000000001 /* Frameworks */,
@@ -89,7 +108,7 @@
 		};
 		DD0000000000000000000002 /* SulkkojiTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = CL0000000000000000000003;
+			buildConfigurationList = CL0000000000000000000003 /* Build configuration list for PBXNativeTarget "SulkkojiTests" */;
 			buildPhases = (
 				AB0000000000000000000002 /* Sources */,
 				FB0000000000000000000002 /* Frameworks */,
@@ -98,7 +117,7 @@
 			buildRules = (
 			);
 			dependencies = (
-				DA0000000000000000000001,
+				DA0000000000000000000001 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				F50000000000000000000002 /* SulkkojiTests */,
@@ -108,6 +127,9 @@
 			productReference = BB0000000000000000000002 /* SulkkojiTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
 		EE0000000000000000000001 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
@@ -120,7 +142,7 @@
 					};
 				};
 			};
-			buildConfigurationList = CL0000000000000000000001;
+			buildConfigurationList = CL0000000000000000000001 /* Build configuration list for PBXProject "Sulkkoji" */;
 			developmentRegion = ko;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -137,6 +159,9 @@
 				DD0000000000000000000002 /* SulkkojiTests */,
 			);
 		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
 		EB0000000000000000000001 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -151,6 +176,9 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
 		AB0000000000000000000001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -165,26 +193,32 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		DA0000000000000000000001 = {
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		DA0000000000000000000001 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = DD0000000000000000000001 /* Sulkkoji */;
-			targetProxy = CC0000000000000000000001;
+			targetProxy = CC0000000000000000000001 /* PBXContainerItemProxy */;
 		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
 		BC0000000000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				SDKROOT = iphoneos;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_VERSION = 6.0;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
@@ -193,13 +227,13 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				SDKROOT = iphoneos;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_VERSION = 6.0;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -292,7 +326,10 @@
 			};
 			name = Release;
 		};
-		CL0000000000000000000001 /* Project */ = {
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CL0000000000000000000001 /* Build configuration list for PBXProject "Sulkkoji" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				BC0000000000000000000001 /* Debug */,
@@ -301,7 +338,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		CL0000000000000000000002 /* Sulkkoji */ = {
+		CL0000000000000000000002 /* Build configuration list for PBXNativeTarget "Sulkkoji" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				BC0000000000000000000003 /* Debug */,
@@ -310,7 +347,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		CL0000000000000000000003 /* SulkkojiTests */ = {
+		CL0000000000000000000003 /* Build configuration list for PBXNativeTarget "SulkkojiTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				BC0000000000000000000005 /* Debug */,
@@ -319,6 +356,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+/* End XCConfigurationList section */
 	};
 	rootObject = EE0000000000000000000001 /* Project object */;
 }

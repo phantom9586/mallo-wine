@@ -31,8 +31,8 @@ struct ShelfView: View {
     }
 
     @ViewBuilder private func content(height: CGFloat) -> some View {
-        if drinks.isEmpty, !query.search.isEmpty {
-            Text("‘\(query.search)’에 맞는 술이 없어요")
+        if drinks.isEmpty, !query.search.isEmpty || query.filter != .all {
+            Text(query.search.isEmpty ? query.filter.emptyText : "‘\(query.search)’에 맞는 술이 없어요")
                 .font(.headline)
                 .foregroundStyle(Color.labelPaper)
                 .padding(.top, 40)
@@ -74,9 +74,8 @@ struct ShelfView: View {
             Picker("정렬", selection: $query.sort) {
                 ForEach(DrinkSort.allCases) { Text($0.title).tag($0) }
             }
-            Picker("종류", selection: $query.kind) {
-                Text("전체").tag(DrinkKind?.none)
-                ForEach(DrinkKind.allCases) { Text($0.title).tag(Optional($0)) }
+            Picker("종류", selection: $query.filter) {
+                ForEach(DrinkFilter.allCases) { Text($0.title).tag($0) }
             }
         } label: {
             PixelIcon(.sort, dot: 5 / 3)
@@ -85,11 +84,11 @@ struct ShelfView: View {
                 .pixelPanel(.lifted)
                 .overlay(alignment: .topTrailing) {
                     // 종류를 걸러 보는 중이면 점으로 알린다.
-                    if query.kind != nil { Color.woodLight.frame(width: 6, height: 6).padding(6) }
+                    if query.filter != .all { Color.woodLight.frame(width: 6, height: 6).padding(6) }
                 }
         }
         .accessibilityLabel("정렬과 종류")
-        .accessibilityValue([query.sort.title, query.kind?.title].compactMap(\.self).joined(separator: ", "))
+        .accessibilityValue("\(query.sort.title), \(query.filter.title)")
     }
 }
 
@@ -128,9 +127,13 @@ private struct ShelfRow: View {
                 HStack(spacing: 0) {
                     ForEach(Array(drinks.enumerated()), id: \.offset) { _, drink in
                         HStack(spacing: 4) {
-                            if let drink, drink.rating > 0 {
-                                PixelIcon(.smallStar, dot: 4 / 3)
-                                PixelNumber(Format.rating(drink.rating), dot: 4 / 3)
+                            if let mark = drink?.mark {
+                                if mark.isWish { PixelIcon(.smallHeart, dot: 4 / 3) }
+                                if mark.rating > 0 {
+                                    PixelIcon(.smallStar, dot: 4 / 3)
+                                    PixelNumber(Format.rating(mark.rating), dot: 4 / 3)
+                                }
+                                if mark.count > 1 { PixelNumber("×\(mark.count)", dot: 4 / 3).padding(.leading, 4) }
                             }
                         }
                         .foregroundStyle(Color(hex: 0xFFF3D0))
@@ -172,11 +175,25 @@ private struct ShelfBottle: View {
         Button { onTap(frame) } label: {
             PixelImage(image: PixelArt.bottle(drink), dot: Self.dot)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
+                .background {
+                    PixelImage(image: PixelArt.shadow(drink.style), dot: Self.dot).opacity(0.45).offset(x: 6)
+                }
                 .opacity(isOut ? 0 : 1)
                 .padding(.horizontal, 20)
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LiftButtonStyle())
         .accessibilityLabel(drink.spokenSummary)
+    }
+}
+
+/// 누르면 병이 선반에서 살짝 들린다.
+private struct LiftButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .offset(y: configuration.isPressed && !reduceMotion ? -6 : 0)
+            .animation(.settle, value: configuration.isPressed)
     }
 }

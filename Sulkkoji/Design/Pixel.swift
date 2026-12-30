@@ -90,8 +90,10 @@ struct PixelButtonStyle: ButtonStyle {
 
 /// 글자가 든 큰 버튼. 화면마다 가장 중요한 동작 하나에만 쓴다.
 struct PixelTextButtonStyle: ButtonStyle {
+    var isPrimary = true
+
     func makeBody(configuration: Configuration) -> some View {
-        PixelKey(isPrimary: true, isPressed: configuration.isPressed) {
+        PixelKey(isPrimary: isPrimary, isPressed: configuration.isPressed) {
             configuration.label.font(.headline).frame(maxWidth: .infinity, minHeight: 52)
         }
     }
@@ -164,6 +166,28 @@ nonisolated extension PixelGlyph {
     ..###..
     .##.##.
     .#...#.
+    """)
+    static let heart = PixelGlyph("""
+    ..###..###..
+    .####..####.
+    ############
+    ############
+    ############
+    ############
+    .##########.
+    ..########..
+    ...######...
+    ....####....
+    .....##.....
+    """)
+    static let smallHeart = PixelGlyph("""
+    .##.##.
+    #######
+    #######
+    #######
+    .#####.
+    ..###..
+    ...#...
     """)
     /// 카드가 꽂힌 상자.
     static let rack = PixelGlyph("""
@@ -428,5 +452,6 @@ nonisolated extension PixelGlyph {
         "8": [".###.", "##.##", "##.##", ".###.", "##.##", "##.##", ".###."],
         "9": [".###.", "##.##", "##.##", "##.##", ".####", "...##", ".###."],
         ".": ["..", "..", "..", "..", "..", "##", "##"],
+        "×": [".....", "##.##", ".###.", "..#..", ".###.", "##.##", "....."],
     ]
 }

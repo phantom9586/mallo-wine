@@ -121,8 +121,8 @@ nonisolated enum PixelBottle {
         return bottle
     }
 
-    static func silhouette(_ style: DrinkStyle) -> PixelCanvas {
-        glass.crop(x: frame(style) * width, width: width, height: height).recolored { _ in RGB(0x2E3750) }
+    static func silhouette(_ style: DrinkStyle, _ color: UInt32 = 0x2E3750) -> PixelCanvas {
+        glass.crop(x: frame(style) * width, width: width, height: height).recolored { _ in RGB(color) }
     }
 
     private static func frame(_ style: DrinkStyle) -> Int { DrinkStyle.allCases.firstIndex(of: style) ?? 0 }
@@ -199,6 +199,33 @@ nonisolated enum PixelBottle {
     }
 }
 
+nonisolated extension PixelCanvas {
+    /// 아직 안 마신 술. 색이 빠지고 밤 벽에 스며든다.
+    var ghost: PixelCanvas { recolored { RGB(0x20273A).mix(RGB(0x8490B0), $0.brightness) } }
+}
+
+/// 카드 왼쪽 위 딱지에 적는 것.
+nonisolated struct CardMark: Hashable, Sendable {
+    var rating = 0.0
+    var count = 1
+    var isWish = false
+
+    var polish: CardPolish {
+        switch count {
+        case ..<2: .plain
+        case 2..<5: .copper
+        case 5..<10: .silver
+        default: .prism
+        }
+    }
+}
+
+/// 많이 마실수록 카드가 화려해진다. 2번부터 구리, 5번부터 은 모서리, 10번부터 무지개 테두리.
+nonisolated enum CardPolish: Int, Comparable, Sendable {
+    case plain, copper, silver, prism
+    static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
+}
+
 /// 술 한 병이 그려진 카드.
 nonisolated enum PixelCard {
     static let width = 80, height = 112
@@ -209,7 +236,7 @@ nonisolated enum PixelCard {
     private static let frames = PixelCanvas(art: "frame")
     private static let tones = [RGB(0x2C1F3D), RGB(0x4F2D54), RGB(0x8A3F5F), RGB(0xC9646A), RGB(0xF0A27C)]
 
-    static func canvas(style: DrinkStyle, name: String, label: [RGB]?, rating: Double) -> PixelCanvas {
+    static func canvas(style: DrinkStyle, name: String, label: [RGB]?, mark: CardMark) -> PixelCanvas {
         var card = PixelCanvas(width: width, height: height)
         let ramp = style.sceneRamp.map { RGB($0) }
         card.stamp(scenes.crop(x: style.kind == .wine ? 0 : 70, width: 70, height: 102).recolored { c in
@@ -218,22 +245,54 @@ nonisolated enum PixelCard {
         // 병 밑 그림자
         card.fill(x: bottle.x + 3, y: bottle.y + 79, width: 28, height: 2, ramp[0].darker(0.5))
         card.stamp(PixelBottle.canvas(style: style, name: name, label: label), x: bottle.x, y: bottle.y)
-        card.stamp(border(rating: rating), x: 0, y: 0)
+        if mark.isWish { card = card.ghost }
+        card.stamp(border(mark), x: 0, y: 0)
         return card
     }
 
     /// 가운데가 빈 테두리와 별점 딱지. 사진 위에 얹는다.
-    static func border(rating: Double) -> PixelCanvas {
-        var card = frames.crop(x: rating == 5 ? width : 0, width: width, height: height)
-        if rating > 0 {
-            let number = PixelGlyph.number(Format.rating(rating)), ink = RGB(0x2A2230)
-            card.fill(x: 5, y: 5, width: number.columns + 14, height: 11, rating == 5 ? RGB(0xDCB856) : RGB(0xF4ECD6))
-            card.fill(x: 5, y: 16, width: number.columns + 14, height: 1, ink)
-            card.fill(x: number.columns + 19, y: 5, width: 1, height: 12, ink)
-            card.stamp(.smallStar, x: 7, y: 7, color: ink)
-            card.stamp(number, x: 16, y: 7, color: ink)
+    static func border(_ mark: CardMark) -> PixelCanvas {
+        let isGold = mark.rating == 5
+        var card = frames.crop(x: isGold ? width : 0, width: width, height: height)
+        if mark.isWish { card = card.ghost }
+        polish(&card, mark.polish)
+        var glyphs: [(glyph: PixelGlyph, gap: Int)] = []
+        if mark.isWish { glyphs.append((.smallHeart, 0)) }
+        if mark.rating > 0 { glyphs += [(.smallStar, 0), (.number(Format.rating(mark.rating)), 2)] }
+        if mark.count > 1 { glyphs.append((.number("×\(mark.count)"), glyphs.isEmpty ? 0 : 5)) }
+        guard !glyphs.isEmpty else { return card }
+
+        let ink = RGB(0x2A2230), length = glyphs.reduce(5) { $0 + $1.gap + $1.glyph.columns }
+        card.fill(x: 5, y: 5, width: length, height: 11, isGold ? RGB(0xDCB856) : mark.isWish ? RGB(0xA9B2CB) : RGB(0xF4ECD6))
+        card.fill(x: 5, y: 16, width: length, height: 1, ink)
+        card.fill(x: 5 + length, y: 5, width: 1, height: 12, ink)
+        var x = 7
+        for (glyph, gap) in glyphs {
+            card.stamp(glyph, x: x + gap, y: 7, color: ink)
+            x += gap + glyph.columns
         }
         return card
+    }
+
+    /// 테두리의 명암은 두고 색만 바꾼다. 어두운 바깥선은 건드리지 않는다.
+    private static func polish(_ card: inout PixelCanvas, _ polish: CardPolish) {
+        guard polish != .plain else { return }
+        for y in 0..<height {
+            for x in 0..<width {
+                guard let c = card[x, y], c.brightness > 0.3 else { continue }
+                if polish == .prism {
+                    let hue = Double((x + y) / 4 * 4 % 96) / 96
+                    // 세 원색을 사인파로 엇갈려 파스텔 무지개를 만든다.
+                    func wave(_ shift: Double) -> Double { 0.76 + 0.22 * cos((hue + shift) * 2 * .pi) }
+                    card[x, y] = RGB(r: wave(0), g: wave(-1.0 / 3), b: wave(1.0 / 3)).darker((1 - c.brightness) * 0.75)
+                } else {
+                    let reach = min(x, width - 1 - x) + min(y, height - 1 - y)
+                    guard reach <= 17 else { continue }
+                    let metal = polish == .copper ? RGB(0xE59A66) : RGB(0xD5DEEE)
+                    card[x, y] = reach == 17 ? RGB(0x2A2230) : metal.darker((1 - c.brightness) * 0.75)
+                }
+            }
+        }
     }
 }
 

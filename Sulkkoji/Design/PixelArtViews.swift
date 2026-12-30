@@ -39,12 +39,14 @@ struct PixelTile: View {
 /// 카드 앞면. 찍은 사진이 있으면 사진을, 없으면 도트 병을 보여준다.
 struct CardFace: View {
     private let plain: () -> CGImage
-    private let rating: Double
+    private let mark: CardMark
     private let thumbnail: Data?
     private let key: String
     private let dot: CGFloat
     /// 크게 볼 때 쓰는 원본. 준비되기 전에는 작은 사진을 쓴다.
     private let sharp: UIImage?
+    /// 가운데에 놓여 빛이 지나가는 카드.
+    private let isLively: Bool
     @State private var loaded: UIImage?
 
     private static let cache: NSCache<NSString, UIImage> = {
@@ -53,15 +55,17 @@ struct CardFace: View {
         return cache
     }()
 
-    init(drink: Drink, dot: CGFloat, sharp: UIImage? = nil) {
-        plain = { PixelArt.card(drink) }
-        (rating, thumbnail, self.dot, self.sharp) = (drink.rating, drink.thumbnail, dot, sharp)
+    /// asWish는 마신 술도 안 마신 모습으로 그린다.
+    init(drink: Drink, dot: CGFloat, sharp: UIImage? = nil, asWish: Bool = false, isLively: Bool = false) {
+        let mark = asWish ? CardMark(isWish: true) : drink.mark
+        plain = { PixelArt.card(drink, mark) }
+        (self.mark, thumbnail, self.dot, self.sharp, self.isLively) = (mark, drink.thumbnail, dot, sharp, isLively)
         key = "\(drink.id)-\(drink.thumbnail?.count ?? 0)"
     }
 
     init(draft: RecordDraft, dot: CGFloat) {
         plain = { PixelArt.card(draft) }
-        (rating, thumbnail, self.dot, sharp) = (draft.rating, draft.thumbnail, dot, nil)
+        (mark, thumbnail, self.dot, sharp, isLively) = (draft.mark, draft.thumbnail, dot, nil, false)
         key = "draft-\(draft.thumbnail?.hashValue ?? 0)"
     }
 
@@ -73,8 +77,12 @@ struct CardFace: View {
                     Image(uiImage: photo).resizable().scaledToFill()
                         .frame(width: CGFloat(PixelCard.width - 9) * dot, height: CGFloat(PixelCard.height - 9) * dot)
                         .clipped()
+                        .saturation(mark.isWish ? 0 : 1)
+                        .colorMultiply(mark.isWish ? Color(hex: 0x8490B0) : .white)
+                        .opacity(mark.isWish ? 0.85 : 1)
                 }
-                PixelImage(image: PixelArt.border(rating: rating), dot: dot)
+                shine
+                PixelImage(image: PixelArt.border(mark), dot: dot)
             }
             .frame(width: CGFloat(PixelCard.width) * dot, height: CGFloat(PixelCard.height) * dot)
             .task(id: key) {
@@ -84,8 +92,18 @@ struct CardFace: View {
                 loaded = photo
             }
         } else {
-            PixelImage(image: plain(), dot: dot)
+            ZStack {
+                PixelImage(image: plain(), dot: dot)
+                if isLively, mark.polish != .plain {
+                    shine
+                    PixelImage(image: PixelArt.border(mark), dot: dot)
+                }
+            }
         }
+    }
+
+    @ViewBuilder private var shine: some View {
+        if isLively, mark.polish != .plain { CardShine(polish: mark.polish, dot: dot) }
     }
 }
 
@@ -93,25 +111,26 @@ struct CardFace: View {
 enum PixelArt {
     private static let cache: NSCache<NSString, CGImage> = {
         let cache = NSCache<NSString, CGImage>()
-        cache.countLimit = 400
+        cache.countLimit = 1000
         return cache
     }()
 
-    static func card(_ drink: Drink) -> CGImage {
-        cached("card-\(drink.rating)-\(key(drink))") {
-            PixelCard.canvas(style: drink.style, name: drink.name, label: label(drink.thumbnail, drink.style), rating: drink.rating)
+    static func card(_ drink: Drink, _ mark: CardMark) -> CGImage {
+        cached("card-\(mark)-\(key(drink))") {
+            PixelCard.canvas(style: drink.style, name: drink.name, label: label(drink.thumbnail, drink.style), mark: mark)
         }
     }
 
     static func bottle(_ drink: Drink) -> CGImage {
-        cached("bottle-\(key(drink))") {
-            PixelBottle.canvas(style: drink.style, name: drink.name, label: label(drink.thumbnail, drink.style))
+        cached("bottle-\(drink.isWish)-\(key(drink))") {
+            let bottle = PixelBottle.canvas(style: drink.style, name: drink.name, label: label(drink.thumbnail, drink.style))
+            return drink.isWish ? bottle.ghost : bottle
         }
     }
 
     static func card(_ draft: RecordDraft) -> CGImage {
-        cached("draft-\(draft.style.rawValue)-\(draft.name)-\(draft.rating)-\(draft.thumbnail?.hashValue ?? 0)") {
-            PixelCard.canvas(style: draft.style, name: draft.name, label: label(draft.thumbnail, draft.style), rating: draft.rating)
+        cached("draft-\(draft.style.rawValue)-\(draft.name)-\(draft.mark)-\(draft.thumbnail?.hashValue ?? 0)") {
+            PixelCard.canvas(style: draft.style, name: draft.name, label: label(draft.thumbnail, draft.style), mark: draft.mark)
         }
     }
 
@@ -123,8 +142,13 @@ enum PixelArt {
         cached("silhouette-\(style.rawValue)") { PixelBottle.silhouette(style) }
     }
 
-    static func border(rating: Double) -> CGImage {
-        cached("border-\(rating)") { PixelCard.border(rating: rating) }
+    /// 병이 벽에 드리운 그림자.
+    static func shadow(_ style: DrinkStyle) -> CGImage {
+        cached("shadow-\(style.rawValue)") { PixelBottle.silhouette(style, 0x0B0E17) }
+    }
+
+    static func border(_ mark: CardMark) -> CGImage {
+        cached("border-\(mark)") { PixelCard.border(mark) }
     }
 
     private static func key(_ drink: Drink) -> String {
@@ -143,8 +167,14 @@ enum PixelArt {
     }
 }
 
+extension RecordDraft {
+    var mark: CardMark { isWish ? CardMark(isWish: true) : CardMark(rating: rating, count: sipCount) }
+}
+
 extension Drink {
+    var mark: CardMark { CardMark(rating: rating, count: max(sips.count, 1), isWish: isWish) }
+
     var spokenSummary: String {
-        [name, style.fullTitle, rating > 0 ? "별점 \(rating.formatted())" : nil, priceText].compactMap(\.self).joined(separator: ", ")
+        [name, style.fullTitle, isWish ? "마시고 싶은 술" : nil, mark.count > 1 ? "\(mark.count)번 마심" : nil, rating > 0 ? "별점 \(rating.formatted())점" : nil, priceText].compactMap(\.self).joined(separator: ", ")
     }
 }

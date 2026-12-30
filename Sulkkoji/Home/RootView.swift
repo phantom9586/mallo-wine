@@ -21,6 +21,9 @@ struct RootView: View {
     /// 꺼낸 카드가 떠난 자리.
     @State private var absent: UUID?
 
+    /// 선반에 보이는 순서. 꺼낸 병은 조건에서 벗어나도 닫을 때까지 자리를 지킨다.
+    private var shelved: [Drink] { query.apply(to: drinks, keeping: opened?.drink.id) }
+
     var body: some View {
         ZStack {
             PixelTile(image: PixelTile.wall, dot: 3).ignoresSafeArea()
@@ -28,10 +31,12 @@ struct RootView: View {
                 Group {
                     switch tab {
                     case .rack:
-                        RackView(drinks: query.kindOnly.apply(to: drinks), query: $query, current: $current, lifted: $lifted, arriving: $arriving,
-                                 absent: absent, isEmpty: drinks.isEmpty, onAdd: { isAdding = true }) { opened = OpenedCard(drink: $0, source: $1, from: .rack) }
+                        RackView(drinks: query.withoutSearch.apply(to: drinks, keeping: opened?.drink.id), query: $query, current: $current, lifted: $lifted, arriving: $arriving,
+                                 absent: absent, isCovered: isAdding, isEmpty: drinks.isEmpty, onAdd: { isAdding = true }) { opened = OpenedCard(drink: $0, source: $1, from: .rack) }
                     case .shelf:
-                        ShelfView(drinks: query.apply(to: drinks), query: $query, hidden: absent) { opened = OpenedCard(drink: $0, source: $1, from: .shelf) }
+                        ShelfView(drinks: shelved, query: $query, hidden: absent) { drink, source in
+                            opened = OpenedCard(drink: drink, source: source, from: .shelf, order: shelved.map(\.id))
+                        }
                     }
                 }
                 .frame(maxHeight: .infinity)
@@ -42,7 +47,8 @@ struct RootView: View {
             .opacity(isSpread ? 0 : 1)
             .accessibilityHidden(opened != nil)
             if let opened {
-                CardDetail(card: opened, isSpread: $isSpread) { absent = opened.drink.id } onClose: {
+                CardDetail(card: opened, isSpread: $isSpread, onReady: { absent = opened.drink.id },
+                           lostItsPlace: opened.from == .shelf && (opened.order != shelved.map(\.id) || query.apply(to: [opened.drink]).isEmpty)) {
                     self.opened = nil
                     absent = nil
                     withAnimation(.settle) { lifted = nil }
@@ -50,9 +56,13 @@ struct RootView: View {
                 .id(opened.drink.id)
             }
         }
+        // 마셔서 '마시고 싶은 술'에서 빠지면, 뒤에서 미리 전체로 바꿔 둔다.
+        .onChange(of: opened.map { query.includes($0.drink) }) { _, isIncluded in
+            if isIncluded == false { query.filter = .all }
+        }
         .fullScreenCover(isPresented: $isAdding) {
-            AddFlow { drink in
-                if query.kind != drink.style.kind { query.kind = nil }
+            AddFlow(startsAsWish: query.filter == .wish) { drink in
+                if !query.includes(drink) { query.filter = .all }
                 query.search = ""
                 tab = .rack
                 arriving = drink.id
@@ -64,7 +74,7 @@ struct RootView: View {
 
 extension DrinkQuery {
     /// 꽂이에는 검색을 걸지 않는다.
-    var kindOnly: DrinkQuery { DrinkQuery(kind: kind, sort: sort) }
+    var withoutSearch: DrinkQuery { DrinkQuery(filter: filter, sort: sort) }
 }
 
 private struct NavigationBar: View {
@@ -107,30 +117,32 @@ private struct NavigationBar: View {
     }
 }
 
-/// 전체, 와인, 위스키를 그림으로 고른다.
-struct KindFilter: View {
-    @Binding var kind: DrinkKind?
+/// 전체, 와인, 위스키, 마시고 싶은 술을 그림으로 고른다.
+struct FilterBar: View {
+    @Binding var filter: DrinkFilter
 
     var body: some View {
         HStack(spacing: 0) {
-            button("전체", nil, .allBottles)
-            button("와인", .wine, .wineGlass)
-            button("위스키", .whisky, .tumbler)
+            button(.all, .allBottles)
+            button(.wine, .wineGlass)
+            button(.whisky, .tumbler)
+            button(.wish, .heart)
         }
         .pixelPanel(.cellarDark)
-        .sensoryFeedback(.selection, trigger: kind)
+        .sensoryFeedback(.selection, trigger: filter)
     }
 
-    private func button(_ title: String, _ value: DrinkKind?, _ glyph: PixelGlyph) -> some View {
-        Button { kind = value } label: {
+    private func button(_ value: DrinkFilter, _ glyph: PixelGlyph) -> some View {
+        Button { filter = value } label: {
             PixelIcon(glyph, dot: 5 / 3)
-                .foregroundStyle(kind == value ? Color.labelPaper : .mutedInk.opacity(0.7))
-                .frame(width: 44, height: 44)
-                .background { if kind == value { PixelBox().fill(Color.lifted) } }
+                .foregroundStyle(filter == value ? Color.labelPaper : .mutedInk.opacity(0.7))
+                // 네 칸이 가운데로 내려오는 전선에 닿지 않는 너비.
+                .frame(width: 42, height: 44)
+                .background { if filter == value { PixelBox().fill(Color.lifted) } }
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityAddTraits(kind == value ? .isSelected : [])
+        .accessibilityLabel(value.title)
+        .accessibilityAddTraits(filter == value ? .isSelected : [])
     }
 }
