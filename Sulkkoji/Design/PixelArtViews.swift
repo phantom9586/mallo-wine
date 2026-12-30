@@ -143,6 +143,16 @@ enum PixelArt {
         cached("sample-\(style.rawValue)") { PixelBottle.canvas(style: style, name: style.title) }
     }
 
+    /// 종류를 고를 때 보여주는 상징. 싱글몰트는 술통, 레드는 포도송이처럼. DrinkStyle 순서대로 놓여 있다.
+    static func symbol(_ style: DrinkStyle) -> CGImage { symbols[style]! }
+
+    private static let symbols: [DrinkStyle: CGImage] = {
+        let sheet = PixelCanvas(art: "symbols")
+        return Dictionary(uniqueKeysWithValues: DrinkStyle.allCases.enumerated().map { index, style in
+            (style, sheet.crop(x: index * sheet.height, width: sheet.height, height: sheet.height).image()!)
+        })
+    }()
+
     static func silhouette(_ style: DrinkStyle) -> CGImage {
         cached("silhouette-\(style.rawValue)") { PixelBottle.silhouette(style) }
     }

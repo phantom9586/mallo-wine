@@ -260,14 +260,14 @@ struct RecordView: View {
                 guard kind != draft.style.kind else { return }
                 withAnimation(.settle) { draft.binding(\.style, .style).wrappedValue = kind.styles[0] }
             })
-            HStack(spacing: 4) {
+            LazyVGrid(columns: Array(repeating: GridItem(spacing: 4), count: 4), spacing: 4) {
                 ForEach(draft.style.kind.styles) { style in
                     let isOn = draft.style == style
                     Button {
                         withAnimation(.settle) { draft.binding(\.style, .style).wrappedValue = style }
                     } label: {
                         VStack(spacing: 6) {
-                            PixelImage(image: PixelArt.sample(style), dot: 1)
+                            PixelImage(image: PixelArt.symbol(style), dot: 2)
                             Text(style.title)
                                 .font(.caption)
                                 .foregroundStyle(isOn ? Color.labelPaper : .fadedInk)

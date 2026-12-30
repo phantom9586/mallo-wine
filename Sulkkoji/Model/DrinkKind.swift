@@ -9,15 +9,15 @@ nonisolated enum DrinkKind: String, CaseIterable, Identifiable, Sendable {
 }
 
 nonisolated enum DrinkStyle: String, CaseIterable, Identifiable, Sendable {
-    case red, white, rose, sparkling, dessert
-    case singleMalt, blended, bourbon, rye, otherWhisky
+    case red, white, rose, sparkling, orange, dessert, port, sherry
+    case singleMalt, blended, sherryCask, peated, bourbon, rye, japanese, otherWhisky
 
     var id: Self { self }
 
     var kind: DrinkKind {
         switch self {
-        case .red, .white, .rose, .sparkling, .dessert: .wine
-        case .singleMalt, .blended, .bourbon, .rye, .otherWhisky: .whisky
+        case .red, .white, .rose, .sparkling, .orange, .dessert, .port, .sherry: .wine
+        case .singleMalt, .blended, .sherryCask, .peated, .bourbon, .rye, .japanese, .otherWhisky: .whisky
         }
     }
 
@@ -27,11 +27,17 @@ nonisolated enum DrinkStyle: String, CaseIterable, Identifiable, Sendable {
         case .white: "화이트"
         case .rose: "로제"
         case .sparkling: "스파클링"
+        case .orange: "오렌지"
         case .dessert: "디저트"
+        case .port: "포트"
+        case .sherry: "셰리"
         case .singleMalt: "싱글몰트"
         case .blended: "블렌디드"
+        case .sherryCask: "셰리 캐스크"
+        case .peated: "피트"
         case .bourbon: "버번"
         case .rye: "라이"
+        case .japanese: "재패니즈"
         case .otherWhisky: "기타"
         }
     }
@@ -39,8 +45,8 @@ nonisolated enum DrinkStyle: String, CaseIterable, Identifiable, Sendable {
     /// 목록 밖에서 단독으로 쓰는 이름.
     var fullTitle: String {
         switch self {
-        case .red, .white, .rose, .sparkling, .dessert: "\(title) 와인"
-        case .singleMalt, .blended, .rye: "\(title) 위스키"
+        case .red, .white, .rose, .sparkling, .orange, .dessert, .port, .sherry: "\(title) 와인"
+        case .singleMalt, .blended, .sherryCask, .peated, .rye, .japanese: "\(title) 위스키"
         case .bourbon: "버번"
         case .otherWhisky: "위스키"
         }
@@ -53,11 +59,17 @@ nonisolated enum DrinkStyle: String, CaseIterable, Identifiable, Sendable {
         case .white: 0xE3C766
         case .rose: 0xF0948A
         case .sparkling: 0xEBDCA0
+        case .orange: 0xE8904A
         case .dessert: 0xD99A3D
+        case .port: 0xC2475E
+        case .sherry: 0xD08A4A
         case .singleMalt: 0xD98A3A
         case .blended: 0xE2A552
+        case .sherryCask: 0xC4593F
+        case .peated: 0xE07A3E
         case .bourbon: 0xC8702F
         case .rye: 0xCF8148
+        case .japanese: 0xE0A060
         case .otherWhisky: 0xD98A3A
         }
     }
@@ -66,9 +78,9 @@ nonisolated enum DrinkStyle: String, CaseIterable, Identifiable, Sendable {
 
     var tasteAxes: [TasteAxis] {
         switch self {
-        case .red, .rose: [.sweetness, .acidity, .tannin, .body]
-        case .white, .sparkling, .dessert: [.sweetness, .acidity, .body]
-        case .singleMalt, .blended, .bourbon, .rye, .otherWhisky: [.maltSweetness, .peat, .spice, .body, .finish]
+        case .red, .rose, .orange, .port: [.sweetness, .acidity, .tannin, .body]
+        case .white, .sparkling, .dessert, .sherry: [.sweetness, .acidity, .body]
+        case .singleMalt, .blended, .sherryCask, .peated, .bourbon, .rye, .japanese, .otherWhisky: [.maltSweetness, .peat, .spice, .body, .finish]
         }
     }
 

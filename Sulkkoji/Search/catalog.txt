@@ -7,24 +7,15 @@
 발베니 14년 캐리비안 캐스크|Balvenie 14 Caribbean Cask|스페이사이드|14
 발베니 16년 프렌치 오크|Balvenie 16 French Oak|스페이사이드|16
 발베니 21년 포트우드|Balvenie 21 PortWood|스페이사이드|21
-맥캘란 12년 셰리 오크|Macallan 12 Sherry Oak|스페이사이드|12|맥켈란 쉐리
 맥캘란 12년 더블 캐스크|Macallan 12 Double Cask|스페이사이드|12|맥켈란
 맥캘란 15년 더블 캐스크|Macallan 15 Double Cask|스페이사이드|15|맥켈란
-맥캘란 18년 셰리 오크|Macallan 18 Sherry Oak|스페이사이드|18|맥켈란 쉐리
 글렌리벳 파운더스 리저브|Glenlivet Founder's Reserve|스페이사이드
 글렌리벳 12년|Glenlivet 12|스페이사이드|12
 글렌리벳 15년 프렌치 오크|Glenlivet 15 French Oak|스페이사이드|15
 글렌리벳 18년|Glenlivet 18|스페이사이드|18
 아벨라워 12년|Aberlour 12|스페이사이드|12
-아벨라워 아부나흐|Aberlour A'bunadh|스페이사이드
-글렌파클라스 10년|Glenfarclas 10|스페이사이드|10
-글렌파클라스 12년|Glenfarclas 12|스페이사이드|12
-글렌파클라스 15년|Glenfarclas 15|스페이사이드|15
-글렌파클라스 21년|Glenfarclas 21|스페이사이드|21
-글렌파클라스 105|Glenfarclas 105|스페이사이드
 글렌알라키 10년 캐스크 스트렝스|GlenAllachie 10 Cask Strength|스페이사이드|10
 글렌알라키 12년|GlenAllachie 12|스페이사이드|12
-글렌알라키 15년|GlenAllachie 15|스페이사이드|15
 글렌그란트 10년|Glen Grant 10|스페이사이드|10
 글렌그란트 12년|Glen Grant 12|스페이사이드|12
 글렌그란트 15년|Glen Grant 15|스페이사이드|15
@@ -36,13 +27,11 @@
 크래건모어 12년|Cragganmore 12|스페이사이드|12
 카듀 12년|Cardhu 12|스페이사이드|12
 모트락 12년|Mortlach 12|스페이사이드|12|몰트락
-탐듀 12년|Tamdhu 12|스페이사이드|12
 스트라스아일라 12년|Strathisla 12|스페이사이드|12
 크라이겔라키 13년|Craigellachie 13|스페이사이드|13
 싱글톤 더프타운 12년|The Singleton of Dufftown 12|스페이사이드|12
 싱글톤 더프타운 15년|The Singleton of Dufftown 15|스페이사이드|15
 글렌모렌지 오리지널|Glenmorangie Original|하이랜드
-글렌모렌지 라산타|Glenmorangie Lasanta|하이랜드
 글렌모렌지 퀸타 루반|Glenmorangie Quinta Ruban|하이랜드
 글렌모렌지 시그넷|Glenmorangie Signet|하이랜드
 글렌모렌지 18년|Glenmorangie 18|하이랜드|18
@@ -51,10 +40,6 @@
 달모어 18년|Dalmore 18|하이랜드|18
 오반 14년|Oban 14|하이랜드|14
 달위니 15년|Dalwhinnie 15|하이랜드|15
-글렌드로낙 12년|GlenDronach 12|하이랜드|12
-글렌드로낙 15년|GlenDronach 15|하이랜드|15
-글렌드로낙 18년|GlenDronach 18|하이랜드|18
-글렌드로낙 21년|GlenDronach 21|하이랜드|21
 에드라두어 10년|Edradour 10|하이랜드|10
 애버펠디 12년|Aberfeldy 12|하이랜드|12
 클라이넬리시 14년|Clynelish 14|하이랜드|14
@@ -74,48 +59,21 @@
 주라 10년|Jura 10|주라섬|10
 아란 10년|Arran 10|아란섬|10
 토버모리 12년|Tobermory 12|멀섬|12
-레드칙 10년|Ledaig 10|멀섬|10
-라가불린 8년|Lagavulin 8|아일라|8
-라가불린 16년|Lagavulin 16|아일라|16
-라프로익 10년|Laphroaig 10|아일라|10
-라프로익 쿼터 캐스크|Laphroaig Quarter Cask|아일라
-아드벡 위 비스티 5년|Ardbeg Wee Beastie 5|아일라|5
-아드벡 10년|Ardbeg 10|아일라|10
-아드벡 우거다일|Ardbeg Uigeadail|아일라||우가달
-아드벡 코리브레칸|Ardbeg Corryvreckan|아일라
-아드벡 안 오|Ardbeg An Oa|아일라
-보모어 12년|Bowmore 12|아일라|12
-보모어 15년|Bowmore 15|아일라|15
-보모어 18년|Bowmore 18|아일라|18
 부나하벤 12년|Bunnahabhain 12|아일라|12|부나하븐
 부나하벤 18년|Bunnahabhain 18|아일라|18|부나하븐
 브룩라디 더 클래식 라디|Bruichladdich The Classic Laddie|아일라
-포트 샬롯 10년|Port Charlotte 10|아일라|10
-옥토모어|Octomore|아일라
-쿨일라 12년|Caol Ila 12|아일라|12
-킬호만 마키어 베이|Kilchoman Machir Bay|아일라
-킬호만 사닉|Kilchoman Sanaig|아일라
 스프링뱅크 10년|Springbank 10|캠벨타운|10
 스프링뱅크 15년|Springbank 15|캠벨타운|15
 스프링뱅크 18년|Springbank 18|캠벨타운|18
 헤이즐번 10년|Hazelburn 10|캠벨타운|10
-롱로우|Longrow|캠벨타운
 킬커란 12년|Kilkerran 12|캠벨타운|12
 글렌 스코시아 15년|Glen Scotia 15|캠벨타운|15
 오켄토션 12년|Auchentoshan 12|로우랜드|12
 오켄토션 쓰리 우드|Auchentoshan Three Wood|로우랜드
 글렌킨치 12년|Glenkinchie 12|로우랜드|12
 부쉬밀 10년|Bushmills 10|아일랜드|10|부시밀스
-야마자키 디스틸러스 리저브|Yamazaki Distiller's Reserve|일본
-야마자키 12년|Yamazaki 12|일본|12
-야마자키 18년|Yamazaki 18|일본|18
-하쿠슈 디스틸러스 리저브|Hakushu Distiller's Reserve|일본
-하쿠슈 12년|Hakushu 12|일본|12
-요이치|Yoichi|일본
-미야기쿄|Miyagikyo|일본
 카발란 클래식|Kavalan Classic|대만
 카발란 솔리스트 비노 바리끄|Kavalan Solist Vinho Barrique|대만
-카발란 솔리스트 올로로소 셰리|Kavalan Solist Oloroso Sherry|대만||올로로쏘 쉐리
 암룻 퓨전|Amrut Fusion|인도
 기원|Ki One|한국||쓰리소사이어티스
 # blended
@@ -147,10 +105,43 @@
 제임슨|Jameson|아일랜드
 제임슨 블랙 배럴|Jameson Black Barrel|아일랜드
 부쉬밀 블랙 부쉬|Bushmills Black Bush|아일랜드||부시밀스
-히비키 하모니|Hibiki Japanese Harmony|일본
-히비키 21년|Hibiki 21|일본|21
-산토리 가쿠빈|Suntory Kakubin|일본||카쿠빈
-니카 프롬 더 배럴|Nikka From The Barrel|일본
+# sherryCask
+맥캘란 12년 셰리 오크|Macallan 12 Sherry Oak|스페이사이드|12|맥켈란 쉐리 싱글몰트
+맥캘란 18년 셰리 오크|Macallan 18 Sherry Oak|스페이사이드|18|맥켈란 쉐리 싱글몰트
+아벨라워 아부나흐|Aberlour A'bunadh|스페이사이드||싱글몰트 쉐리
+글렌파클라스 10년|Glenfarclas 10|스페이사이드|10|싱글몰트 쉐리
+글렌파클라스 12년|Glenfarclas 12|스페이사이드|12|싱글몰트 쉐리
+글렌파클라스 15년|Glenfarclas 15|스페이사이드|15|싱글몰트 쉐리
+글렌파클라스 21년|Glenfarclas 21|스페이사이드|21|싱글몰트 쉐리
+글렌파클라스 105|Glenfarclas 105|스페이사이드||싱글몰트 쉐리
+글렌알라키 15년|GlenAllachie 15|스페이사이드|15|싱글몰트 쉐리
+탐듀 12년|Tamdhu 12|스페이사이드|12|싱글몰트 쉐리
+글렌모렌지 라산타|Glenmorangie Lasanta|하이랜드||싱글몰트 쉐리
+글렌드로낙 12년|GlenDronach 12|하이랜드|12|싱글몰트 쉐리
+글렌드로낙 15년|GlenDronach 15|하이랜드|15|싱글몰트 쉐리
+글렌드로낙 18년|GlenDronach 18|하이랜드|18|싱글몰트 쉐리
+글렌드로낙 21년|GlenDronach 21|하이랜드|21|싱글몰트 쉐리
+카발란 솔리스트 올로로소 셰리|Kavalan Solist Oloroso Sherry|대만||올로로쏘 쉐리 싱글몰트
+# peated
+레드칙 10년|Ledaig 10|멀섬|10|싱글몰트
+라가불린 8년|Lagavulin 8|아일라|8|싱글몰트
+라가불린 16년|Lagavulin 16|아일라|16|싱글몰트
+라프로익 10년|Laphroaig 10|아일라|10|싱글몰트
+라프로익 쿼터 캐스크|Laphroaig Quarter Cask|아일라||싱글몰트
+아드벡 위 비스티 5년|Ardbeg Wee Beastie 5|아일라|5|싱글몰트
+아드벡 10년|Ardbeg 10|아일라|10|싱글몰트
+아드벡 우거다일|Ardbeg Uigeadail|아일라||우가달 싱글몰트
+아드벡 코리브레칸|Ardbeg Corryvreckan|아일라||싱글몰트
+아드벡 안 오|Ardbeg An Oa|아일라||싱글몰트
+보모어 12년|Bowmore 12|아일라|12|싱글몰트
+보모어 15년|Bowmore 15|아일라|15|싱글몰트
+보모어 18년|Bowmore 18|아일라|18|싱글몰트
+포트 샬롯 10년|Port Charlotte 10|아일라|10|싱글몰트
+옥토모어|Octomore|아일라||싱글몰트
+쿨일라 12년|Caol Ila 12|아일라|12|싱글몰트
+킬호만 마키어 베이|Kilchoman Machir Bay|아일라||싱글몰트
+킬호만 사닉|Kilchoman Sanaig|아일라||싱글몰트
+롱로우|Longrow|캠벨타운||싱글몰트
 # bourbon
 메이커스 마크|Maker's Mark|켄터키
 메이커스 마크 46|Maker's Mark 46|켄터키
@@ -196,10 +187,22 @@
 우드포드 리저브 라이|Woodford Reserve Rye|켄터키
 템플턴 라이|Templeton Rye|
 휘슬피그 10년|WhistlePig 10|버몬트|10
+# japanese
+야마자키 디스틸러스 리저브|Yamazaki Distiller's Reserve|일본||싱글몰트
+야마자키 12년|Yamazaki 12|일본|12|싱글몰트
+야마자키 18년|Yamazaki 18|일본|18|싱글몰트
+하쿠슈 디스틸러스 리저브|Hakushu Distiller's Reserve|일본||싱글몰트
+하쿠슈 12년|Hakushu 12|일본|12|싱글몰트
+요이치|Yoichi|일본||싱글몰트
+미야기쿄|Miyagikyo|일본||싱글몰트
+히비키 하모니|Hibiki Japanese Harmony|일본||블렌디드
+히비키 21년|Hibiki 21|일본|21|블렌디드
+산토리 가쿠빈|Suntory Kakubin|일본||카쿠빈 블렌디드
+니카 프롬 더 배럴|Nikka From The Barrel|일본||블렌디드
+산토리 치타|Suntory Chita|일본
 # otherWhisky
 레드브레스트 12년|Redbreast 12|아일랜드|12
 그린 스팟|Green Spot|아일랜드
-산토리 치타|Suntory Chita|일본
 크라운 로얄|Crown Royal|캐나다
 캐나디안 클럽|Canadian Club|캐나다
 # red
@@ -319,11 +322,20 @@
 칸티 모스카토 다스티|Canti Moscato d'Asti|피에몬테|모스카토
 빌라 엠|Villa M|피에몬테|모스카토|빌라엠
 버니니 클래식|Bernini Classic|남아프리카공화국
+# orange
+그라브너 리볼라|Gravner Ribolla|프리울리|리볼라 잘라|내추럴
+라디콘 오슬라비에|Radikon Oslavje|프리울리||내추럴
+페전츠 티어스 르카치텔리|Pheasant's Tears Rkatsiteli|조지아|르카치텔리|내추럴
 # dessert
 샤토 디켐|Château d'Yquem|소테른||이켐
 샤토 기로|Château Guiraud|소테른
 로얄 토카이 5 푸토뇨시|Royal Tokaji 5 Puttonyos|토카이|푸르민트
 이니스킬린 비달 아이스와인|Inniskillin Vidal Icewine|캐나다|비달
+# port
 그라함 10년 토니 포트|Graham's 10 Year Old Tawny Port|도우루
 테일러 LBV 포트|Taylor's Late Bottled Vintage Port|도우루
 샌드맨 루비 포트|Sandeman Ruby Port|도우루
+# sherry
+티오 페페 피노|Tio Pepe Fino|헤레스|팔로미노|쉐리
+라 기타 만사니야|La Guita Manzanilla|헤레스|팔로미노|쉐리
+루스타우 산 에밀리오 페드로 히메네스|Lustau San Emilio Pedro Ximénez|헤레스|페드로 히메네스|쉐리 PX

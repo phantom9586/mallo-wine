@@ -54,7 +54,15 @@ struct LabelTextParserTests {
     }
 
     @Test func laterWordStillCounts() {
-        #expect(LabelTextParser.parse(lines(("Imported by Seoul", 0.1), ("Tawny Port", 0.1))).style == .dessert)
+        #expect(LabelTextParser.parse(lines(("Imported by Seoul", 0.1), ("Tawny Port", 0.1))).style == .port)
+    }
+
+    @Test(arguments: [
+        ("Single Malt Scotch Whisky\nSherry Oak Cask", DrinkStyle.sherryCask), ("Peated Single Malt", .peated), ("Unpeated Single Malt", .singleMalt),
+        ("Single Malt Japanese Whisky", .japanese), ("Fino Sherry", .sherry), ("Qvevri Rkatsiteli", .orange),
+    ])
+    func narrowerStyleWins(text: String, expected: DrinkStyle) {
+        #expect(LabelTextParser.parse(lines((text, 0.1))).style == expected)
     }
 
     @Test func koreanTableWinsOverAI() {
@@ -309,6 +317,8 @@ struct CatalogTests {
         #expect(names("chateau margaux") == ["샤토 마고"])
         #expect(names("맥켈란 18") == ["맥캘란 18년 셰리 오크"])
         #expect(names("아일라 16") == ["라가불린 16년"])
+        #expect(names("싱글몰트 라가불린").count == 2)
+        #expect(names("쉐리 맥켈란").count == 2)
         #expect(names("세상에 없는 술").isEmpty)
         #expect(names("  ").count == DrinkCatalog.all.count)
     }
@@ -319,7 +329,7 @@ struct CatalogDraftTests {
     @Test func pickedDrinkFillsTheFormAndSurvivesTheLabel() throws {
         let picked = try #require(DrinkCatalog.search("라가불린 16").first)
         let draft = RecordDraft(picked, isWish: true)
-        #expect(draft.canSave && draft.isWish && draft.style == .singleMalt && draft.age == 16 && draft.region == "아일라")
+        #expect(draft.canSave && draft.isWish && draft.style == .peated && draft.age == 16 && draft.region == "아일라")
         draft.apply(LabelReading(name: "Lagavulin", abv: 43))
         #expect(draft.name == "라가불린 16년" && draft.abv == 43)
     }
@@ -362,6 +372,12 @@ struct PixelTests {
             let bottle = PixelBottle.canvas(style: style, name: "바롤로")
             #expect(bottle[PixelBottle.width / 2, PixelBottle.height - 3] != nil, "\(style)")
         }
+    }
+
+    @Test func everyStyleHasItsOwnSymbol() {
+        let symbols = DrinkStyle.allCases.map { PixelCanvas(PixelArt.symbol($0), width: 24, height: 24).cells }
+        #expect(symbols.allSatisfy { $0.contains { $0 != nil } })
+        #expect(Set(symbols).count == DrinkStyle.allCases.count)
     }
 
     @Test func sameNameAlwaysGetsTheSameLabel() {

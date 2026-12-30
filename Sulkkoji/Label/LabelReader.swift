@@ -91,8 +91,8 @@ nonisolated struct LabelGuess {
 
 @Generable
 nonisolated enum LabelStyle {
-    case redWine, whiteWine, roseWine, sparklingWine, dessertWine
-    case singleMaltWhisky, blendedWhisky, bourbon, ryeWhiskey, otherWhisky
+    case redWine, whiteWine, roseWine, sparklingWine, orangeWine, dessertWine, portWine, sherryWine
+    case singleMaltWhisky, blendedWhisky, sherryCaskWhisky, peatedWhisky, bourbon, ryeWhiskey, japaneseWhisky, otherWhisky
     case unclear
 
     var drinkStyle: DrinkStyle? {
@@ -101,11 +101,17 @@ nonisolated enum LabelStyle {
         case .whiteWine: .white
         case .roseWine: .rose
         case .sparklingWine: .sparkling
+        case .orangeWine: .orange
         case .dessertWine: .dessert
+        case .portWine: .port
+        case .sherryWine: .sherry
         case .singleMaltWhisky: .singleMalt
         case .blendedWhisky: .blended
+        case .sherryCaskWhisky: .sherryCask
+        case .peatedWhisky: .peated
         case .bourbon: .bourbon
         case .ryeWhiskey: .rye
+        case .japaneseWhisky: .japanese
         case .otherWhisky: .otherWhisky
         case .unclear: nil
         }

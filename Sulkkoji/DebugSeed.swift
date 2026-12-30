@@ -57,10 +57,10 @@ enum DebugSeed {
     }
 
     private static let samples = [
-        Sample(name: "야마자키 12년", style: .singleMalt, rating: 4.5, price: 32000, unit: .glass, note: "복숭아랑 꿀. 끝에 향나무 향이 살짝 남는다.", age: 12, abv: 43, region: "일본"),
+        Sample(name: "야마자키 12년", style: .japanese, rating: 4.5, price: 32000, unit: .glass, note: "복숭아랑 꿀. 끝에 향나무 향이 살짝 남는다.", age: 12, abv: 43, region: "일본"),
         Sample(name: "샤블리 레 클로", style: .white, rating: 4, price: 52000, note: "굴이랑 완벽했음", vintage: 2022, region: "부르고뉴", grape: "샤르도네", hasPhoto: false, repeats: 11),
         Sample(name: "뵈브 클리코 옐로 라벨", style: .sparkling, rating: 4.5, price: 79000, region: "샹파뉴", repeats: 5),
-        Sample(name: "야마자키 18년", style: .singleMalt, rating: 0, price: 1290000, age: 18, region: "일본", isWish: true),
+        Sample(name: "야마자키 18년", style: .japanese, rating: 0, price: 1290000, age: 18, region: "일본", isWish: true),
         Sample(name: "버팔로 트레이스", style: .bourbon, rating: 3.5, price: 58000, abv: 45, region: "켄터키"),
         Sample(name: "탈리스커 10년", style: .singleMalt, rating: 5, price: 69000, note: "바닷바람에 후추. 비 오는 날에 또 생각난다.", age: 10, abv: 45.8, region: "스카이섬", repeats: 2),
         Sample(name: "바롤로 카스틸리오네", style: .red, rating: 4, price: 89000, note: "말린 장미랑 체리. 한 시간 지나니까 훨씬 부드러워졌다.", vintage: 2019, region: "피에몬테", grape: "네비올로", hasPhoto: false),

@@ -126,13 +126,17 @@ nonisolated enum LabelTextParser {
     }
 
     private static let styles: [(String, DrinkStyle)] = [
+        // 싱글몰트이기도 한 술이 많아서 더 좁은 종류를 먼저 본다.
+        ("sherry cask", .sherryCask), ("sherry casks", .sherryCask), ("sherry oak", .sherryCask), ("셰리 캐스크", .sherryCask), ("쉐리 캐스크", .sherryCask),
+        ("japanese whisky", .japanese), ("peated", .peated),
         ("single malt", .singleMalt), ("싱글몰트", .singleMalt), ("싱글 몰트", .singleMalt),
         ("bourbon", .bourbon), ("버번", .bourbon), ("tennessee", .bourbon),
         ("rye whiskey", .rye), ("rye whisky", .rye), ("straight rye", .rye),
         ("blended", .blended), ("블렌디드", .blended),
         ("whisky", .otherWhisky), ("whiskey", .otherWhisky), ("위스키", .otherWhisky),
         ("champagne", .sparkling), ("prosecco", .sparkling), ("cava", .sparkling), ("cremant", .sparkling), ("brut", .sparkling), ("franciacorta", .sparkling),
-        ("sauternes", .dessert), ("tokaji", .dessert), ("porto", .dessert), ("port", .dessert), ("sherry", .dessert), ("eiswein", .dessert), ("ice wine", .dessert), ("icewine", .dessert),
+        ("sauternes", .dessert), ("tokaji", .dessert), ("porto", .port), ("port", .port), ("sherry", .sherry), ("jerez", .sherry), ("manzanilla", .sherry), ("eiswein", .dessert), ("ice wine", .dessert), ("icewine", .dessert),
+        ("orange wine", .orange), ("skin contact", .orange), ("qvevri", .orange),
         ("rose", .rose), ("rosado", .rose), ("rosato", .rose), ("로제", .rose),
         ("chardonnay", .white), ("sauvignon blanc", .white), ("riesling", .white), ("pinot grigio", .white), ("pinot gris", .white), ("chablis", .white), ("gewurztraminer", .white), ("chenin blanc", .white), ("albarino", .white), ("viognier", .white), ("semillon", .white), ("sancerre", .white), ("blanc", .white), ("bianco", .white), ("blanco", .white), ("white wine", .white), ("화이트", .white),
         ("cabernet sauvignon", .red), ("cabernet", .red), ("merlot", .red), ("pinot noir", .red), ("syrah", .red), ("shiraz", .red), ("malbec", .red), ("nebbiolo", .red), ("sangiovese", .red), ("tempranillo", .red), ("zinfandel", .red), ("grenache", .red), ("barolo", .red), ("barbaresco", .red), ("chianti", .red), ("brunello", .red), ("amarone", .red), ("rioja", .red), ("rosso", .red), ("tinto", .red), ("rouge", .red), ("red wine", .red), ("레드", .red),

@@ -125,11 +125,25 @@ nonisolated enum PixelBottle {
         glass.crop(x: frame(style) * width, width: width, height: height).recolored { _ in RGB(color) }
     }
 
-    private static func frame(_ style: DrinkStyle) -> Int { DrinkStyle.allCases.firstIndex(of: style) ?? 0 }
+    /// 병 그림이 놓인 순서. 병이 따로 없는 종류는 비슷한 병을 같이 쓴다.
+    private static func frame(_ style: DrinkStyle) -> Int {
+        switch style {
+        case .red: 0
+        case .white, .orange: 1
+        case .rose: 2
+        case .sparkling: 3
+        case .dessert, .port, .sherry: 4
+        case .singleMalt, .sherryCask, .peated: 5
+        case .blended: 6
+        case .bourbon: 7
+        case .rye: 8
+        case .japanese, .otherWhisky: 9
+        }
+    }
 
     typealias Area = (x: Int, y: Int, width: Int, height: Int)
 
-    private static let areas: [Area] = DrinkStyle.allCases.indices.map { frame in
+    private static let areas: [Area] = (0..<glass.width / width).map { frame in
         var xs: [Int] = [], ys: [Int] = []
         for y in 0..<height { for x in 0..<width where labelKey[frame * width + x, y] != nil { xs.append(x); ys.append(y) } }
         let x = xs.min() ?? 0, y = ys.min() ?? 0
@@ -304,11 +318,17 @@ nonisolated extension DrinkStyle {
         case .white: [0x1C3344, 0x2A5A66, 0x43837F, 0x78B49C, 0xD3E3B4]
         case .rose: [0x2F2450, 0x503C78, 0x7C62A0, 0xAE92C6, 0xE6D0E0]
         case .sparkling: [0x161C3A, 0x26305C, 0x43508A, 0x7F86B5, 0xE8D79A]
+        case .orange: [0x173238, 0x1F4E50, 0x357A6C, 0x74AC84, 0xF0D6A0]
         case .dessert: [0x173238, 0x1F4E50, 0x357A6C, 0x74AC84, 0xD5DBA0]
+        case .port: [0x1F2148, 0x35386E, 0x5A5C98, 0x9896C0, 0xE6CFD6]
+        case .sherry: [0x152E33, 0x1F4A4C, 0x34726A, 0x72A588, 0xE4D9A0]
         case .singleMalt: [0x131B36, 0x1E2F54, 0x2F527C, 0x5D88A6, 0xC8DCCB]
         case .blended: [0x14262A, 0x1E4140, 0x33665A, 0x6A9879, 0xCFDBA6]
+        case .sherryCask: [0x1B2A33, 0x27434A, 0x3F6A68, 0x7FA08A, 0xE6D2A8]
+        case .peated: [0x141A33, 0x232B52, 0x3D4878, 0x6C78A6, 0xE2C4AC]
         case .bourbon: [0x231F3C, 0x3B3560, 0x625A8C, 0x9C8FB0, 0xF0D0A8]
         case .rye: [0x1B2630, 0x2B434C, 0x4C6C6A, 0x8AA88C, 0xE3DD9C]
+        case .japanese: [0x2A2347, 0x453A68, 0x6F5F92, 0xA894B8, 0xF0CFC4]
         case .otherWhisky: [0x211A33, 0x3A2B52, 0x5E4679, 0x9678A0, 0xE0C2B4]
         }
     }
